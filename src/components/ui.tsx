@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -44,18 +45,19 @@ export function Shell({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen bg-ink text-paper">
       <header className="border-b border-line bg-panel/70 px-5 py-4 backdrop-blur md:px-8">
         <div className="mx-auto flex max-w-[112rem] flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <Link href="/" className="group flex items-center gap-3">
-            <span className="grid size-11 place-items-center border border-gold text-gold transition group-hover:border-paper group-hover:text-paper">
-              <Scale size={20} aria-hidden="true" />
-            </span>
-            <span>
-              <span className="block font-serif text-2xl font-bold leading-none">
-                Painel Jurídico
-              </span>
-              <span className="mt-1 block text-xs font-semibold uppercase tracking-[0.24em] text-quiet">
-                Institucional
-              </span>
-            </span>
+          <Link
+            href="/"
+            className="flex w-fit items-center"
+            aria-label="Barros, Mariz e Rebouças Advogados"
+          >
+            <Image
+              src="/logo-escritorio.png"
+              alt="Barros, Mariz e Rebouças Advogados"
+              width={159}
+              height={64}
+              priority
+              className="h-auto w-40 object-contain brightness-0 invert md:w-48"
+            />
           </Link>
           <nav className="flex flex-wrap gap-2">
             {nav.map((item) => {
