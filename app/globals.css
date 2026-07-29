@@ -2,41 +2,47 @@
 
 :root {
   color-scheme: dark;
-  --color-ink-rgb: 4 4 4;
-  --color-panel-rgb: 15 18 22;
-  --color-panel-soft-rgb: 23 28 34;
-  --color-line-rgb: 54 58 64;
-  --color-muted-rgb: 218 222 226;
-  --color-quiet-rgb: 174 184 194;
-  --color-gold-rgb: 204 124 89;
-  --color-amber-rgb: 137 174 210;
-  --color-coral-rgb: 169 7 7;
-  --color-paper-rgb: 255 255 255;
+  /* Deep Midnight Blue as base */
+  --color-ink-rgb: 5 7 14; 
+  /* Slightly lighter for panels */
+  --color-panel-rgb: 13 18 30; 
+  --color-panel-soft-rgb: 22 28 45; 
+  /* Very subtle borders */
+  --color-line-rgb: 255 255 255; 
+  --color-muted-rgb: 156 163 175;
+  --color-quiet-rgb: 107 114 128;
+  /* Subtle Gold */
+  --color-gold-rgb: 212 175 55; 
+  --color-amber-rgb: 245 158 11;
+  --color-coral-rgb: 239 68 68;
+  --color-paper-rgb: 248 250 252;
 }
 
 @theme inline {
   --color-ink: rgb(var(--color-ink-rgb));
   --color-panel: rgb(var(--color-panel-rgb));
   --color-panel-soft: rgb(var(--color-panel-soft-rgb));
-  --color-line: rgb(var(--color-line-rgb));
+  --color-line: rgb(var(--color-line-rgb) / 0.1);
   --color-muted: rgb(var(--color-muted-rgb));
   --color-quiet: rgb(var(--color-quiet-rgb));
   --color-gold: rgb(var(--color-gold-rgb));
   --color-amber: rgb(var(--color-amber-rgb));
   --color-coral: rgb(var(--color-coral-rgb));
   --color-paper: rgb(var(--color-paper-rgb));
-  --font-sans: Arial, Helvetica, sans-serif;
-  --font-serif: Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-sans), Arial, Helvetica, sans-serif;
+  --font-serif: var(--font-serif), Georgia, "Times New Roman", serif;
 }
 
 body {
   min-height: 100vh;
   margin: 0;
-  background:
-    radial-gradient(circle at top left, rgb(var(--color-gold-rgb) / 0.08), transparent 34rem),
-    linear-gradient(135deg, rgb(var(--color-ink-rgb)) 0%, rgb(var(--color-panel-rgb)) 58%, rgb(var(--color-ink-rgb)) 100%);
+  background: 
+    radial-gradient(circle at top right, rgb(var(--color-gold-rgb) / 0.05), transparent 40rem),
+    radial-gradient(circle at bottom left, rgb(var(--color-amber-rgb) / 0.03), transparent 40rem),
+    linear-gradient(180deg, rgb(var(--color-ink-rgb)) 0%, rgb(var(--color-panel-rgb)) 100%);
+  background-attachment: fixed;
   color: rgb(var(--color-paper-rgb));
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
 }
 
 * {

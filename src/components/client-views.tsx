@@ -20,16 +20,17 @@ import {
 } from "@/src/components/ui";
 import type { Frase } from "@/src/types";
 
-const hearingFilters = ["Todas", "Presenciais", "Virtuais", "Concluídas", "Próximas"] as const;
+const hearingFilters = ["Todas", "Atrasadas", "Hoje", "Futuras"] as const;
 type HearingFilter = (typeof hearingFilters)[number];
 
 export function AudienciasView({ audiencias }: { audiencias: Audiencia[] }) {
   const [filter, setFilter] = useState<HearingFilter>("Todas");
+  
+  // Basic filtering mock (can be adjusted with real dates if needed)
   const filtered = audiencias.filter((hearing) => {
-    if (filter === "Presenciais") return hearing.format === "Presencial";
-    if (filter === "Virtuais") return hearing.format === "Virtual";
-    if (filter === "Concluídas") return hearing.status === "Concluída";
-    if (filter === "Próximas") return hearing.status !== "Concluída";
+    if (filter === "Atrasadas") return hearing.status === "Atrasada";
+    if (filter === "Hoje") return hearing.status === "Hoje";
+    if (filter === "Futuras") return hearing.status === "Agendada" || hearing.status === "Pendente";
     return true;
   });
 
@@ -50,25 +51,76 @@ export function AudienciasView({ audiencias }: { audiencias: Audiencia[] }) {
         <EmptyState title="Filtro sem resultado" description="Ajuste o filtro para visualizar outras audiências." />
       )}
       {filtered.length > 0 && (
-        <div className="border-t border-line">
+        <div className="flex flex-col gap-4">
           {filtered.map((hearing) => (
-            <article key={hearing.id} className="grid gap-5 border-b border-line py-6 md:grid-cols-[7rem_1fr_auto] md:items-center">
-              <p className="font-serif text-4xl font-bold text-paper">{hearing.time}</p>
-              <div>
-                <h2 className="font-serif text-2xl font-bold text-paper">
-                  Processo nº {hearing.processNumber}
-                </h2>
-                <p className="mt-2 text-sm leading-6 text-muted">
-                  {hearing.court} · {hearing.lawyer} · {hearing.type}
-                </p>
+            <article 
+              key={hearing.id} 
+              className="flex flex-col gap-4 border border-line bg-panel/40 p-5 backdrop-blur-md transition-all duration-300 hover:border-white/20 hover:bg-panel/60 md:flex-row md:items-center md:gap-8"
+            >
+              {/* Prevista / Fatal */}
+              <div className="flex w-full flex-col gap-3 md:w-48 shrink-0">
+                <div>
+                  <span className="block text-xs uppercase text-quiet">Prevista</span>
+                  <strong className="text-sm text-paper">{hearing.time}</strong>
+                </div>
+                {hearing.fatalTime && (
+                  <div>
+                    <span className="block text-xs uppercase text-quiet">Fatal</span>
+                    <strong className="text-sm text-paper">{hearing.fatalTime}</strong>
+                  </div>
+                )}
               </div>
-              <div className="flex flex-wrap gap-2 md:justify-end">
-                <span className="border border-gold px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-gold">
-                  {hearing.format}
-                </span>
-                <span className="border border-line px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-muted">
+
+              {/* Vinculo / Cliente */}
+              <div className="flex w-full flex-col gap-3 md:w-1/3">
+                <div>
+                  <span className="block text-xs uppercase text-quiet">Vínculo</span>
+                  <strong className="text-sm text-paper truncate block">{hearing.vinculo}</strong>
+                </div>
+                <div>
+                  <span className="block text-xs uppercase text-quiet">Cliente</span>
+                  <strong className="text-sm text-paper truncate block">{hearing.client}</strong>
+                </div>
+              </div>
+
+              {/* Tipo / Descricao */}
+              <div className="flex w-full flex-col gap-3 md:flex-1">
+                <div>
+                  <span className="block text-xs uppercase text-quiet">Tipo de Tarefa</span>
+                  <strong className="text-sm text-paper">{hearing.type}</strong>
+                </div>
+                <div>
+                  <span className="block text-xs uppercase text-quiet">Descrição</span>
+                  <span className="text-sm text-muted line-clamp-1" title={hearing.description}>
+                    {hearing.description}
+                  </span>
+                </div>
+              </div>
+
+              {/* Status / Responsaveis */}
+              <div className="flex shrink-0 items-center gap-4 md:flex-col md:items-end">
+                <span className="border border-line px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.15em] text-muted rounded bg-panel/50">
                   {hearing.status}
                 </span>
+                
+                {hearing.ownerInitials && hearing.ownerInitials.length > 0 && (
+                  <div className="flex -space-x-2">
+                    {hearing.ownerInitials.slice(0, 3).map((initials, idx) => (
+                      <div 
+                        key={idx} 
+                        className="flex h-7 w-7 items-center justify-center rounded bg-amber text-[10px] font-bold text-ink ring-2 ring-panel"
+                        title="Responsável"
+                      >
+                        {initials}
+                      </div>
+                    ))}
+                    {hearing.ownerInitials.length > 3 && (
+                      <div className="flex h-7 w-7 items-center justify-center rounded bg-line text-[10px] font-bold text-paper ring-2 ring-panel">
+                        +{hearing.ownerInitials.length - 3}
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             </article>
           ))}
