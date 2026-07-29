@@ -16,7 +16,15 @@ export default async function ProcessosPage() {
   return (
     <Shell>
       <section>
-        <PageHeading eyebrow="Carteira de processos" title="Processos" aside={`${total} na amostra`} />
+        <PageHeading
+          eyebrow="Carteira de processos"
+          title="Processos"
+          aside={`${total} na amostra`}
+          demo={dashboard.processos.demo}
+        >
+          Visão consolidada da carteira do escritório, com status, tipo e
+          responsáveis de cada processo.
+        </PageHeading>
         <ErrorNote message={dashboard.metricas.error} />
         <ErrorNote message={dashboard.processos.error} />
         <ErrorNote message={dashboard.destaque.error} />

@@ -12,7 +12,11 @@ export default async function AudienciasPage() {
           eyebrow="Agenda forense"
           title="Audiências de Hoje"
           aside={`${audiencias.data.length} agendadas`}
-        />
+          demo={audiencias.demo}
+        >
+          Compromissos forenses do dia, com órgão julgador, responsável e formato
+          de realização.
+        </PageHeading>
         <ErrorNote message={audiencias.error} />
         <AudienciasView audiencias={audiencias.data} />
       </section>

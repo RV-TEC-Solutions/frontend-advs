@@ -13,7 +13,10 @@ export default async function PendenciasPage() {
           eyebrow="Pendências"
           title="Tarefas Atrasadas"
           aside={`${pendingCount} pendentes`}
-        />
+          demo={tarefas.demo}
+        >
+          Tarefas com prazo vencido que exigem atenção imediata da equipe.
+        </PageHeading>
         <ErrorNote message={tarefas.error} />
         <PendenciasView tarefas={tarefas.data} />
       </section>

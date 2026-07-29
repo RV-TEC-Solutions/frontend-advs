@@ -5,6 +5,13 @@ import {
   normalizeProcessos,
   normalizeTarefas,
 } from "@/src/lib/normalizers";
+import {
+  sampleAudiencias,
+  sampleMetricas,
+  sampleProcessoDetalhe,
+  sampleProcessos,
+  sampleTarefas,
+} from "@/src/lib/sample-data";
 import type {
   ApiBlock,
   Audiencia,
@@ -46,29 +53,32 @@ export async function getProcessosDashboard(): Promise<ProcessosDashboard> {
 
 export async function getIndicadores(): Promise<ApiBlock<MetricaDashboard[]>> {
   const result = await safeGetJson("/api/v1/indicadores");
-  return normalizeBlock(result, normalizeIndicadores, []);
+  return withFallback(normalizeBlock(result, normalizeIndicadores, []), sampleMetricas);
 }
 
 export async function getProcessos(): Promise<ApiBlock<ProcessoResumo[]>> {
   const result = await safeGetJson("/api/v1/consultas");
-  return normalizeBlock(result, normalizeProcessos, []);
+  return withFallback(normalizeBlock(result, normalizeProcessos, []), sampleProcessos);
 }
 
 export async function getProcessoDetalhe(
   codigoProcesso: number,
 ): Promise<ApiBlock<ProcessoDetalhe | null>> {
   const result = await safeGetJson(`/api/v1/processo/${codigoProcesso}`);
-  return normalizeBlock(result, normalizeProcessoDetalhe, null);
+  return withFallback(
+    normalizeBlock(result, normalizeProcessoDetalhe, null),
+    sampleProcessoDetalhe(codigoProcesso),
+  );
 }
 
 export async function getAudiencias(): Promise<ApiBlock<Audiencia[]>> {
   const result = await safeGetJson("/api/v1/audiencias?visaoEscritorio=true");
-  return normalizeBlock(result, normalizeAudiencias, []);
+  return withFallback(normalizeBlock(result, normalizeAudiencias, []), sampleAudiencias);
 }
 
 export async function getTarefasPendentes(): Promise<ApiBlock<Tarefa[]>> {
   const result = await safeGetJson("/api/v1/tarefas/pendentes?visaoEscritorio=true");
-  return normalizeBlock(result, normalizeTarefas, []);
+  return withFallback(normalizeBlock(result, normalizeTarefas, []), sampleTarefas);
 }
 
 async function safeGetJson(path: string): Promise<ApiResult<unknown>> {
@@ -124,6 +134,23 @@ function normalizeBlock<T>(
 
 function block<T>(data: T, error?: string): ApiBlock<T> {
   return { data, error };
+}
+
+/**
+ * Quando o backend está indisponível ou não retorna registros, usamos dados de
+ * demonstração para que o painel permaneça legível na pré-visualização. O bloco
+ * é marcado com `demo: true` para que a interface sinalize a origem dos dados.
+ */
+function withFallback<T>(current: ApiBlock<T>, fallback: T): ApiBlock<T> {
+  const isEmpty = Array.isArray(current.data)
+    ? current.data.length === 0
+    : current.data == null;
+
+  if (current.error || isEmpty) {
+    return { data: fallback, demo: true };
+  }
+
+  return current;
 }
 
 function isEmptyResponse(status: number, body: unknown): boolean {

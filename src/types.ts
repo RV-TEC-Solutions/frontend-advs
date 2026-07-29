@@ -13,6 +13,8 @@ export interface MetricaDashboard {
 export type ApiBlock<T> = {
   data: T;
   error?: string;
+  /** true quando os dados exibidos são de demonstração (backend indisponível). */
+  demo?: boolean;
 };
 
 export interface Audiencia {

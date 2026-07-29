@@ -29,6 +29,7 @@ export default async function ProcessDetailPage({ params }: ProcessDetailPagePro
           eyebrow={`Processo ${Number.isFinite(code) ? code : ""}`}
           title={process.data?.cliente ?? "Detalhe do processo"}
           aside={process.data?.numeroProcesso}
+          demo={process.demo}
         />
         <ErrorNote message={process.error} />
         {!process.data && (
