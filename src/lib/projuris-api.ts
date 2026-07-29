@@ -62,7 +62,7 @@ export async function getProcessoDetalhe(
 }
 
 export async function getAudiencias(): Promise<ApiBlock<Audiencia[]>> {
-  const result = await safeGetJson("/api/v1/audiencias?visaoEscritorio=true");
+  const result = await safeGetJson("/api/v1/tarefas/audiencias?visaoEscritorio=true");
   return normalizeBlock(result, normalizeAudiencias, []);
 }
 

@@ -131,6 +131,7 @@ export function normalizeAudiencias(raw: unknown): Audiencia[] {
     "audiencias",
     "audienciaConsultaResumoWs",
     "audienciaWs",
+    "tarefaConsultaResumoResultadoWs",
     "items",
     "content",
     "data",
@@ -142,14 +143,24 @@ export function normalizeAudiencias(raw: unknown): Audiencia[] {
       stringField(record, "numeroProcesso") ||
       stringField(record, "processNumber") ||
       stringField(record, "identificador") ||
+      extractProcessNumber(stringField(record, "descricao")) ||
       "Não informado";
-    const rawType = stringField(record, "tipo") || stringField(record, "tipoAudiencia");
-    const rawStatus = stringField(record, "status") || stringField(record, "situacao");
+    const rawType =
+      stringField(record, "tipo") ||
+      stringField(record, "tipoAudiencia") ||
+      stringField(record, "nomeTarefaTipo");
+    const rawStatus =
+      stringField(record, "status") ||
+      stringField(record, "situacao") ||
+      stringField(record, "nomeSituacao");
     const rawFormat = `${stringField(record, "formato")} ${stringField(record, "local")}`;
 
     return {
-      id: String(record.codigoAudiencia ?? record.codigoTarefa ?? processNumber ?? index),
-      time: formatTime(record.dataInicio ?? record.dataAudiencia ?? record.data) ?? "--:--",
+      id: String(record.codigoAudiencia ?? record.codigoTarefaEvento ?? record.codigoTarefa ?? processNumber ?? index),
+      time:
+        formatTime(record.horaPrevista) ??
+        formatTime(record.dataInicio ?? record.dataAudiencia ?? record.dataPrevista ?? record.data) ??
+        "--:--",
       processNumber,
       court:
         stringField(record, "orgaoJulgador") ||
@@ -171,6 +182,7 @@ export function normalizeTarefas(raw: unknown): Tarefa[] {
   const rows = arrayField(raw, [
     "tarefas",
     "tarefaConsultaResumoWs",
+    "tarefaConsultaResumoResultadoWs",
     "tarefaWs",
     "items",
     "content",
@@ -182,10 +194,11 @@ export function normalizeTarefas(raw: unknown): Tarefa[] {
     const expected = record.dataPrazo ?? record.dataPrevista ?? record.dataTarefaFim;
 
     return {
-      id: String(record.codigoTarefa ?? record.id ?? index),
+      id: String(record.codigoTarefa ?? record.codigoTarefaEvento ?? record.id ?? index),
       overdueDays: calculateOverdueDays(expected),
       title:
         stringField(record, "titulo") ||
+        stringField(record, "nomeTarefaTipo") ||
         stringField(record, "descricao") ||
         stringField(record, "nome") ||
         "Tarefa sem título",
@@ -195,13 +208,22 @@ export function normalizeTarefas(raw: unknown): Tarefa[] {
         "Responsável não informado",
       category:
         stringField(record, "categoria") ||
+        stringField(record, "nomeTarefaTipo") ||
         stringField(record, "tipoClassificacao") ||
         "Tarefa",
       expectedDate: formatDate(expected) ?? "Data não informada",
       priority: normalizePriority(record),
-      status: normalizeTaskStatus(stringField(record, "status") || stringField(record, "situacao")),
+      status: normalizeTaskStatus(
+        stringField(record, "status") ||
+          stringField(record, "situacao") ||
+          stringField(record, "nomeSituacao"),
+      ),
     };
   });
+}
+
+function extractProcessNumber(value: string): string {
+  return value.match(/\b(?:PRO\.\d+|\d{7}-\d{2}\.\d{4}\.\d\.\d{2}\.\d{4})\b/)?.[0] ?? "";
 }
 
 function normalizeProcessoResumo(process: Record<string, unknown>): ProcessoResumo {
