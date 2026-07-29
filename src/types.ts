@@ -18,13 +18,18 @@ export type ApiBlock<T> = {
 export interface Audiencia {
   id: string;
   time: string;
+  fatalTime?: string;
+  vinculo: string;
   processNumber: string;
+  client: string;
+  type: string;
+  description: string;
+  format: "Presencial" | "Virtual";
+  status: "Agendada" | "Em andamento" | "Concluida" | "Concluída" | "Pendente" | string;
   court: string;
   lawyer: string;
-  type: string;
-  format: "Presencial" | "Virtual";
-  status: "Agendada" | "Em andamento" | "Concluida" | "Concluída";
   location?: string;
+  ownerInitials: string[];
 }
 
 export interface Tarefa {

@@ -128,6 +128,7 @@ export function normalizeProcessoDetalhe(raw: unknown): ProcessoDetalhe | null {
 
 export function normalizeAudiencias(raw: unknown): Audiencia[] {
   const rows = arrayField(raw, [
+    "tarefaConsultaResumoResultadoWs",
     "audiencias",
     "audienciaConsultaResumoWs",
     "audienciaWs",
@@ -143,26 +144,51 @@ export function normalizeAudiencias(raw: unknown): Audiencia[] {
       stringField(record, "processNumber") ||
       stringField(record, "identificador") ||
       "Não informado";
-    const rawType = stringField(record, "tipo") || stringField(record, "tipoAudiencia");
-    const rawStatus = stringField(record, "status") || stringField(record, "situacao");
-    const rawFormat = `${stringField(record, "formato")} ${stringField(record, "local")}`;
+      
+    const identificadorModulo = stringField(record, "identificadorModulo");
+    const vinculo = identificadorModulo ? `${identificadorModulo} - ${processNumber}` : processNumber;
+
+    const rawType = stringField(record, "nomeTarefaTipo") || stringField(record, "tipo") || stringField(record, "tipoAudiencia");
+    const rawStatus = stringField(record, "nomeSituacao") || stringField(record, "status") || stringField(record, "situacao");
+    const desc = stringField(record, "descricao") || "";
+    const rawFormat = `${rawType} ${stringField(record, "formato")} ${stringField(record, "local")} ${desc}`;
+
+    const dataPrev = numberField(record, "dataPrevista") || numberField(record, "dataInicio") || numberField(record, "dataAudiencia") || numberField(record, "data");
+    const horaPrev = numberField(record, "horaPrevista");
+    const timeStr = dataPrev ? (horaPrev ? formatDateTimeMs(dataPrev, horaPrev) : formatDate(dataPrev) || "--:--") : "--:--";
+
+    const dataFatal = numberField(record, "dataFatal");
+    const horaFatal = numberField(record, "horaFatal");
+    const fatalTimeStr = dataFatal ? (horaFatal ? formatDateTimeMs(dataFatal, horaFatal) : formatDate(dataFatal) || undefined) : undefined;
+
+    const clientes = arrayField(record.clientes, []).map(String);
+    const client = clientes.length > 0 ? clientes.join(", ") : "Cliente não informado";
+
+    const responsaveisRaw = arrayField(record.responsaveis, []);
+    const responsaveis = responsaveisRaw.length > 0 
+      ? normalizeResponsaveis(record.responsaveis)
+      : (nestedTextField(record.responsavel, "nomeCompleto", "") ? [nestedTextField(record.responsavel, "nomeCompleto", "")] : []);
+      
+    const ownerInitials = responsaveis.map(n => getInitials(n));
 
     return {
-      id: String(record.codigoAudiencia ?? record.codigoTarefa ?? processNumber ?? index),
-      time: formatTime(record.dataInicio ?? record.dataAudiencia ?? record.data) ?? "--:--",
+      id: String(record.codigoTarefaEvento ?? record.codigoAudiencia ?? record.codigoTarefa ?? processNumber ?? index),
+      time: timeStr,
+      fatalTime: fatalTimeStr,
+      vinculo,
       processNumber,
+      client,
       court:
         stringField(record, "orgaoJulgador") ||
         stringField(record, "vara") ||
         "Órgão não informado",
-      lawyer:
-        nestedTextField(record.responsavel, "nomeCompleto", "") ||
-        normalizeResponsaveis(record.responsaveis)[0] ||
-        "Responsável não informado",
+      lawyer: responsaveis[0] || "Responsável não informado",
       type: rawType || "Audiência",
+      description: desc || "Sem descrição",
       format: /virtual|online|remot/i.test(rawFormat) ? "Virtual" : "Presencial",
       status: normalizeAudienciaStatus(rawStatus),
       location: stringField(record, "local") || undefined,
+      ownerInitials,
     };
   });
 }
@@ -242,6 +268,7 @@ function normalizeAudienciaStatus(value: string): Audiencia["status"] {
   const normalized = value.toLowerCase();
   if (normalized.includes("conclu")) return "Concluída";
   if (normalized.includes("andamento")) return "Em andamento";
+  if (normalized.includes("pendente")) return "Pendente";
   return "Agendada";
 }
 
@@ -349,4 +376,20 @@ function cleanText(value: string): string {
 function humanize(value: string): string {
   const text = value.toLowerCase().replaceAll("_", " ");
   return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+function formatDateTimeMs(dateMs: number, timeMs: number): string {
+  const dateStr = formatDate(dateMs) || "--/--/----";
+  const hrs = Math.floor(timeMs / 3600000) - 3; 
+  const mins = Math.floor((timeMs % 3600000) / 60000);
+  const hh = String(hrs < 0 ? hrs + 24 : hrs).padStart(2, '0');
+  const mm = String(mins).padStart(2, '0');
+  return `${dateStr} ${hh}:${mm}`;
+}
+
+function getInitials(name: string): string {
+  const parts = name.split(" ").filter(Boolean);
+  if (parts.length === 0) return "";
+  if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }

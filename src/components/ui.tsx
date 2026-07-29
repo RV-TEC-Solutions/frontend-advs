@@ -66,7 +66,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="inline-flex min-h-10 items-center gap-2 border border-line bg-panel px-3 text-xs font-semibold uppercase tracking-[0.16em] text-muted transition hover:border-gold hover:text-gold"
+                  className="inline-flex min-h-10 items-center gap-2 border border-line bg-panel/40 px-3 text-xs font-semibold uppercase tracking-[0.16em] text-muted backdrop-blur-sm transition-all duration-300 hover:scale-[1.05] hover:border-gold hover:text-gold hover:bg-panel/60"
                 >
                   <Icon size={15} aria-hidden="true" />
                   {item.label}
@@ -138,7 +138,7 @@ export function Panel({
   children: React.ReactNode;
 }) {
   return (
-    <section className="border border-line bg-panel p-5 md:p-6">
+    <section className="border border-line bg-panel/40 p-5 backdrop-blur-md transition-all duration-300 hover:border-white/20 hover:bg-panel/60 md:p-6">
       <div className="mb-5 flex items-start justify-between gap-4">
         <div>
           <SectionLabel>{eyebrow}</SectionLabel>
@@ -252,7 +252,7 @@ export function MetricCard({ metric }: { metric: MetricaDashboard }) {
     <Link
       href={metric.href}
       className={cn(
-        "group flex min-h-64 flex-col justify-between border border-line border-t-4 bg-panel p-6 text-center transition hover:-translate-y-1 hover:border-gold hover:shadow-[0_24px_70px_rgba(0,0,0,0.28)] lg:p-7",
+        "group flex min-h-64 flex-col justify-between border border-line border-t-4 bg-panel/40 p-6 text-center backdrop-blur-md transition-all duration-300 hover:scale-[1.02] hover:border-gold hover:bg-panel/60 hover:shadow-[0_24px_70px_rgba(0,0,0,0.4)] lg:p-7",
         accentClass[metric.accent],
       )}
     >
@@ -294,7 +294,7 @@ export function CompactHearing({ hearing }: { hearing: Audiencia }) {
 
 export function TaskPortraitCard({ task }: { task: Tarefa }) {
   return (
-    <article className="flex min-h-80 flex-col justify-between border border-line bg-panel-soft p-5">
+    <article className="flex min-h-80 flex-col justify-between border border-line bg-panel-soft/40 p-5 backdrop-blur-md transition-all duration-300 hover:scale-[1.02] hover:border-coral/40">
       <div>
         <p className="font-serif text-6xl font-bold text-coral">+{task.overdueDays}d</p>
         <p className="mt-2 text-sm font-bold uppercase tracking-[0.18em] text-quiet">
