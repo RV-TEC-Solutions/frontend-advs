@@ -1,0 +1,352 @@
+import type {
+  Audiencia,
+  MetricaDashboard,
+  ProcessoDetalhe,
+  ProcessoResumo,
+  ProcessoStatus,
+  ProcessoTipo,
+  Tarefa,
+} from "@/src/types";
+
+const dateFormatter = new Intl.DateTimeFormat("pt-BR", {
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+  timeZone: "America/Fortaleza",
+});
+
+const timeFormatter = new Intl.DateTimeFormat("pt-BR", {
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: "America/Fortaleza",
+});
+
+const moneyFormatter = new Intl.NumberFormat("pt-BR", {
+  style: "currency",
+  currency: "BRL",
+});
+
+export function normalizeIndicadores(raw: unknown): MetricaDashboard[] {
+  const data = asRecord(raw);
+
+  return [
+    {
+      id: "processos",
+      title: "Processos",
+      value: numberField(data, "totalIndicadorTodos"),
+      description: "Total monitorado",
+      detail: "Carteira geral",
+      href: "/processos",
+      accent: "gold",
+    },
+    {
+      id: "movimentados",
+      title: "Movimentados",
+      value: numberField(data, "totalIndicadorMovimentados"),
+      description: "Com andamento recente",
+      detail: "Em acompanhamento",
+      href: "/processos",
+      accent: "amber",
+    },
+    {
+      id: "parados",
+      title: "Parados",
+      value: numberField(data, "totalIndicadorParados"),
+      description: "Sem movimentação",
+      detail: "Requer triagem",
+      href: "/processos",
+      accent: "coral",
+    },
+    {
+      id: "incompletos",
+      title: "Incompletos",
+      value: numberField(data, "totalIndicadorIncompletos"),
+      description: "Cadastros pendentes",
+      detail: "Regularizar",
+      href: "/processos",
+      accent: "neutral",
+    },
+  ];
+}
+
+export function normalizeProcessos(raw: unknown): ProcessoResumo[] {
+  const rows = arrayField(raw, [
+    "processoConsultaResumoWs",
+    "processos",
+    "items",
+    "content",
+    "data",
+  ]);
+
+  return rows.map((item) => normalizeProcessoResumo(asRecord(item)));
+}
+
+export function normalizeProcessoDetalhe(raw: unknown): ProcessoDetalhe | null {
+  const process = asRecord(raw);
+  const codigoProcesso = numberField(process, "codigoProcesso");
+
+  if (codigoProcesso === 0) {
+    return null;
+  }
+
+  return {
+    codigoProcesso,
+    cliente: textField(process, "nomeCliente", "Cliente não informado"),
+    numeroProcesso: textField(process, "numeroProcesso", "Número não informado"),
+    situacao: normalizeStatus(process),
+    assunto: textField(process, "assunto", "Assunto não informado"),
+    orgao: textField(process, "orgao", "Órgão não informado"),
+    orgaoJulgador: textField(process, "orgaoJulgador", "Órgão julgador não informado"),
+    tipoOrgaoJulgador: textField(process, "tipoOrgaoJulgador", "Tipo não informado"),
+    area: textField(process, "area", "Área não informada"),
+    valorAcao: formatMoney(process.valorAcao),
+    dataEncerramento: formatDate(process.dataEncerramento) ?? "Não informado",
+    unidadeOrganizacionalAtual: nestedTextField(
+      process.unidadeOrganizacionalAtual,
+      "valor",
+      "Unidade não informada",
+    ),
+    envolvidos: arrayField(process.envolvidos, []).map((envolvido) => {
+      const record = asRecord(envolvido);
+      return {
+        nome: textField(record, "nomeCompleto", "Parte não informada"),
+        papel: textField(record, "envolvimento", "Parte"),
+        cliente: Boolean(record.flagCliente),
+      };
+    }),
+    responsaveis: normalizeResponsaveis(process.responsaveis),
+    historico: arrayField(process.operacoesAuditoria, []).map((evento) => {
+      const record = asRecord(evento);
+      return {
+        tipo: humanize(textField(record, "tipo", "Evento")),
+        usuario: nestedTextField(record.usuario, "nomeCompleto", "Usuário não informado"),
+        data: formatDate(record.data) ?? "Não informado",
+      };
+    }),
+  };
+}
+
+export function normalizeAudiencias(raw: unknown): Audiencia[] {
+  const rows = arrayField(raw, [
+    "audiencias",
+    "audienciaConsultaResumoWs",
+    "audienciaWs",
+    "items",
+    "content",
+    "data",
+  ]);
+
+  return rows.map((item, index) => {
+    const record = asRecord(item);
+    const processNumber =
+      stringField(record, "numeroProcesso") ||
+      stringField(record, "processNumber") ||
+      stringField(record, "identificador") ||
+      "Não informado";
+    const rawType = stringField(record, "tipo") || stringField(record, "tipoAudiencia");
+    const rawStatus = stringField(record, "status") || stringField(record, "situacao");
+    const rawFormat = `${stringField(record, "formato")} ${stringField(record, "local")}`;
+
+    return {
+      id: String(record.codigoAudiencia ?? record.codigoTarefa ?? processNumber ?? index),
+      time: formatTime(record.dataInicio ?? record.dataAudiencia ?? record.data) ?? "--:--",
+      processNumber,
+      court:
+        stringField(record, "orgaoJulgador") ||
+        stringField(record, "vara") ||
+        "Órgão não informado",
+      lawyer:
+        nestedTextField(record.responsavel, "nomeCompleto", "") ||
+        normalizeResponsaveis(record.responsaveis)[0] ||
+        "Responsável não informado",
+      type: rawType || "Audiência",
+      format: /virtual|online|remot/i.test(rawFormat) ? "Virtual" : "Presencial",
+      status: normalizeAudienciaStatus(rawStatus),
+      location: stringField(record, "local") || undefined,
+    };
+  });
+}
+
+export function normalizeTarefas(raw: unknown): Tarefa[] {
+  const rows = arrayField(raw, [
+    "tarefas",
+    "tarefaConsultaResumoWs",
+    "tarefaWs",
+    "items",
+    "content",
+    "data",
+  ]);
+
+  return rows.map((item, index) => {
+    const record = asRecord(item);
+    const expected = record.dataPrazo ?? record.dataPrevista ?? record.dataTarefaFim;
+
+    return {
+      id: String(record.codigoTarefa ?? record.id ?? index),
+      overdueDays: calculateOverdueDays(expected),
+      title:
+        stringField(record, "titulo") ||
+        stringField(record, "descricao") ||
+        stringField(record, "nome") ||
+        "Tarefa sem título",
+      owner:
+        nestedTextField(record.responsavel, "nomeCompleto", "") ||
+        normalizeResponsaveis(record.responsaveis)[0] ||
+        "Responsável não informado",
+      category:
+        stringField(record, "categoria") ||
+        stringField(record, "tipoClassificacao") ||
+        "Tarefa",
+      expectedDate: formatDate(expected) ?? "Data não informada",
+      priority: normalizePriority(record),
+      status: normalizeTaskStatus(stringField(record, "status") || stringField(record, "situacao")),
+    };
+  });
+}
+
+function normalizeProcessoResumo(process: Record<string, unknown>): ProcessoResumo {
+  const codigoProcesso = numberField(process, "codigoProcesso");
+
+  return {
+    codigoProcesso,
+    cliente: textField(process, "nomeCliente", "Cliente não informado"),
+    envolvimentoCliente: textField(process, "envolvimentoCliente", "Cliente"),
+    envolvido: stringField(process, "nomeEnvolvido") || undefined,
+    envolvimentoEnvolvido: stringField(process, "envolvimentoEnvolvido") || undefined,
+    numeroProcesso: textField(process, "numeroProcesso", "Número não informado"),
+    assunto: textField(process, "assunto", "Assunto não informado"),
+    orgaoJulgador: textField(process, "orgaoJulgador", "Sem órgão julgador informado"),
+    tipoOrgaoJulgador: textField(process, "tipoOrgaoJulgador", "Administrativo"),
+    status: normalizeStatus(process),
+    tipo: normalizeProcessType(process.flProcessoTipo),
+    responsaveis: normalizeResponsaveis(process.responsaveis),
+    ultimaModificacao: formatDate(process.dataUltimaModificacao) ?? undefined,
+    hasDetails: codigoProcesso > 0,
+  };
+}
+
+function normalizeStatus(process: Record<string, unknown>): ProcessoStatus {
+  if (Boolean(process.flEncerrado) || stringField(process, "situacao") === "Encerrado") {
+    return "Encerrado";
+  }
+  if (Boolean(process.flParado)) return "Parado";
+  if (Boolean(process.flMovimentado)) return "Movimentado";
+  return "Ativo";
+}
+
+function normalizeProcessType(value: unknown): ProcessoTipo {
+  return value === "E" || value === "Extrajudicial" ? "Extrajudicial" : "Judicial";
+}
+
+function normalizeAudienciaStatus(value: string): Audiencia["status"] {
+  const normalized = value.toLowerCase();
+  if (normalized.includes("conclu")) return "Concluída";
+  if (normalized.includes("andamento")) return "Em andamento";
+  return "Agendada";
+}
+
+function normalizeTaskStatus(value: string): Tarefa["status"] {
+  const normalized = value.toLowerCase();
+  if (normalized.includes("conclu")) return "Concluída";
+  if (normalized.includes("andamento")) return "Em andamento";
+  return "Atrasada";
+}
+
+function normalizePriority(record: Record<string, unknown>): Tarefa["priority"] {
+  const value = `${stringField(record, "prioridade")} ${stringField(record, "urgencia")}`.toLowerCase();
+  if (value.includes("crit")) return "Crítica";
+  if (value.includes("alta")) return "Alta";
+  return "Média";
+}
+
+function normalizeResponsaveis(value: unknown): string[] {
+  return arrayField(value, [])
+    .map((item) => textField(asRecord(item), "nomeCompleto", ""))
+    .filter(Boolean);
+}
+
+function arrayField(raw: unknown, keys: string[] | readonly string[]): unknown[] {
+  if (Array.isArray(raw)) return raw;
+
+  const record = asRecord(raw);
+  for (const key of keys) {
+    const value = record[key];
+    if (Array.isArray(value)) return value;
+  }
+
+  return [];
+}
+
+function asRecord(value: unknown): Record<string, unknown> {
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {};
+}
+
+function numberField(record: Record<string, unknown>, key: string): number {
+  const value = record[key];
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  if (typeof value === "string") {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : 0;
+  }
+  return 0;
+}
+
+function stringField(record: Record<string, unknown>, key: string): string {
+  const value = record[key];
+  return typeof value === "string" ? cleanText(value) : "";
+}
+
+function textField(record: Record<string, unknown>, key: string, fallback: string): string {
+  return stringField(record, key) || fallback;
+}
+
+function nestedTextField(value: unknown, key: string, fallback: string): string {
+  return textField(asRecord(value), key, fallback);
+}
+
+function formatDate(value: unknown): string | null {
+  const date = toDate(value);
+  return date ? dateFormatter.format(date) : null;
+}
+
+function formatTime(value: unknown): string | null {
+  const date = toDate(value);
+  return date ? timeFormatter.format(date) : null;
+}
+
+function toDate(value: unknown): Date | null {
+  if (typeof value === "number" && Number.isFinite(value)) {
+    return new Date(value);
+  }
+  if (typeof value === "string" && value.trim()) {
+    const parsed = new Date(value);
+    return Number.isNaN(parsed.getTime()) ? null : parsed;
+  }
+  return null;
+}
+
+function formatMoney(value: unknown): string {
+  return typeof value === "number" && Number.isFinite(value)
+    ? moneyFormatter.format(value)
+    : "Valor não informado";
+}
+
+function calculateOverdueDays(value: unknown): number {
+  const date = toDate(value);
+  if (!date) return 0;
+
+  const today = new Date();
+  const diff = today.getTime() - date.getTime();
+  return Math.max(0, Math.floor(diff / 86_400_000));
+}
+
+function cleanText(value: string): string {
+  return value.trim().replace(/\s+/g, " ");
+}
+
+function humanize(value: string): string {
+  const text = value.toLowerCase().replaceAll("_", " ");
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
