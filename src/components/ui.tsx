@@ -5,6 +5,7 @@ import {
   ArrowLeft,
   ArrowRight,
   CalendarDays,
+  Clock3,
   FileSearch,
   Gavel,
   Home,
@@ -20,6 +21,7 @@ import type {
   ConteudoInstitucional,
   Frase,
   MetricaDashboard,
+  PrazoProcessual,
   ProcessoDetalhe,
   ProcessoResumo,
   ProcessoStatus,
@@ -357,6 +359,50 @@ export function TaskItem({
   );
 }
 
+export function DeadlineItem({ deadline }: { deadline: PrazoProcessual }) {
+  const tone =
+    deadline.priority === "Crítica" ? "coral" : deadline.priority === "Alta" ? "amber" : "gold";
+  const processLabel =
+    deadline.processNumber || deadline.processIdentifier
+      ? ` · Processo ${deadline.processNumber ?? deadline.processIdentifier}`
+      : "";
+  const hasDataBase = deadline.dataBase !== "Data não informada";
+
+  return (
+    <article className="grid gap-5 border border-line bg-panel p-5 md:grid-cols-[7rem_1fr_auto] md:items-center">
+      <div>
+        <p
+          className={cn(
+            "font-serif text-4xl font-bold",
+            tone === "coral" ? "text-coral" : tone === "amber" ? "text-amber" : "text-gold",
+          )}
+        >
+          {deadline.urgency}
+        </p>
+        <p className="mt-2 text-xs uppercase tracking-[0.22em] text-quiet">Prazo</p>
+      </div>
+      <div>
+        <h2 className="font-serif text-2xl font-bold leading-snug text-paper">
+          {deadline.title}
+        </h2>
+        <p className="mt-2 text-sm leading-6 text-muted">
+          {deadline.owner} · {deadline.category}
+          {processLabel}
+        </p>
+        <div className="mt-3 grid gap-2 text-sm leading-6 text-quiet sm:grid-cols-3">
+          {hasDataBase && <span>Base: {deadline.dataBase}</span>}
+          <span>Prevista: {deadline.dataPrevista}</span>
+          <span>Fatal: {deadline.dataFatal}</span>
+        </div>
+      </div>
+      <div className="flex flex-wrap gap-2 md:justify-end">
+        <StatusBadge tone={tone}>{deadline.priority}</StatusBadge>
+        <StatusBadge>{deadline.status}</StatusBadge>
+      </div>
+    </article>
+  );
+}
+
 export function ProcessRow({ process }: { process: ProcessoResumo }) {
   const content = (
     <>
@@ -493,6 +539,29 @@ export function ProcessDetailContent({ process }: { process: ProcessoDetalhe }) 
           </InfoPanel>
         </div>
       </div>
+
+      <InfoPanel title="Prazos vinculados">
+        {process.prazos.length === 0 && (
+          <div className="grid min-h-32 place-items-center border border-dashed border-line bg-panel-soft p-5 text-center">
+            <div>
+              <Clock3 className="mx-auto mb-3 text-gold" size={24} aria-hidden="true" />
+              <p className="font-serif text-2xl font-bold text-paper">
+                Nenhum prazo retornado
+              </p>
+              <p className="mt-2 text-sm leading-6 text-muted">
+                Não há tarefas com data fatal vinculadas a este processo.
+              </p>
+            </div>
+          </div>
+        )}
+        {process.prazos.length > 0 && (
+          <div className="grid gap-4">
+            {process.prazos.map((deadline) => (
+              <DeadlineItem key={deadline.id} deadline={deadline} />
+            ))}
+          </div>
+        )}
+      </InfoPanel>
 
       <InfoPanel title="Histórico">
         <div className="border-t border-line">

@@ -1,16 +1,24 @@
-import { EmptyState, PageHeading, Shell } from "@/src/components/ui";
+import { PrazosView } from "@/src/components/client-views";
+import { ErrorNote, PageHeading, Shell } from "@/src/components/ui";
+import { getPrazosPendentes } from "@/src/lib/projuris-api";
 
-export default function PrazosPage() {
+export const dynamic = "force-dynamic";
+
+export default async function PrazosPage() {
+  const prazos = await getPrazosPendentes();
+
   return (
     <Shell>
       <section>
-        <PageHeading eyebrow="Agenda diária" title="Prazos Processuais" aside="Endpoint pendente">
-          Esta tela está reservada para a integração do endpoint de prazos processuais.
+        <PageHeading
+          eyebrow="Agenda diária"
+          title="Prazos Processuais"
+          aside={`${prazos.data.length} encontrados`}
+        >
+          Tarefas do ProJuris com data fatal normalizada como prazo processual.
         </PageHeading>
-        <EmptyState
-          title="Endpoint de prazos não conectado"
-          description="Assim que a API expuser a fonte correta, esta tela passa a consumir dados reais."
-        />
+        <ErrorNote message={prazos.error} />
+        <PrazosView prazos={prazos.data} />
       </section>
     </Shell>
   );

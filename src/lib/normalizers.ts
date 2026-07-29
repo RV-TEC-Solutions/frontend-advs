@@ -1,6 +1,7 @@
 import type {
   Audiencia,
   MetricaDashboard,
+  PrazoProcessual,
   ProcessoDetalhe,
   ProcessoResumo,
   ProcessoStatus,
@@ -115,6 +116,7 @@ export function normalizeProcessoDetalhe(raw: unknown): ProcessoDetalhe | null {
       };
     }),
     responsaveis: normalizeResponsaveis(process.responsaveis),
+    prazos: [],
     historico: arrayField(process.operacoesAuditoria, []).map((evento) => {
       const record = asRecord(evento);
       return {
@@ -168,21 +170,15 @@ export function normalizeAudiencias(raw: unknown): Audiencia[] {
 }
 
 export function normalizeTarefas(raw: unknown): Tarefa[] {
-  const rows = arrayField(raw, [
-    "tarefas",
-    "tarefaConsultaResumoWs",
-    "tarefaWs",
-    "items",
-    "content",
-    "data",
-  ]);
+  const rows = taskRows(raw);
 
   return rows.map((item, index) => {
     const record = asRecord(item);
-    const expected = record.dataPrazo ?? record.dataPrevista ?? record.dataTarefaFim;
+    const expected =
+      record.dataPrazo ?? record.dataPrevista ?? record.dataFatal ?? record.dataTarefaFim;
 
     return {
-      id: String(record.codigoTarefa ?? record.id ?? index),
+      id: String(record.codigoTarefaEvento ?? record.codigoTarefa ?? record.id ?? index),
       overdueDays: calculateOverdueDays(expected),
       title:
         stringField(record, "titulo") ||
@@ -196,12 +192,59 @@ export function normalizeTarefas(raw: unknown): Tarefa[] {
       category:
         stringField(record, "categoria") ||
         stringField(record, "tipoClassificacao") ||
+        stringField(record, "nomeTarefaTipo") ||
         "Tarefa",
       expectedDate: formatDate(expected) ?? "Data não informada",
       priority: normalizePriority(record),
-      status: normalizeTaskStatus(stringField(record, "status") || stringField(record, "situacao")),
+      status: normalizeTaskStatus(
+        stringField(record, "status") ||
+          stringField(record, "situacao") ||
+          stringField(record, "nomeSituacao"),
+      ),
     };
   });
+}
+
+export function normalizePrazos(raw: unknown): PrazoProcessual[] {
+  return taskRows(raw)
+    .map((item, index) => normalizePrazo(asRecord(item), index))
+    .filter((prazo) => prazo.dataFatal !== "Data não informada")
+    .sort((a, b) => sortPrazo(a.daysUntilDue, b.daysUntilDue));
+}
+
+function taskRows(raw: unknown): unknown[] {
+  const rows = arrayField(raw, [
+    "tarefas",
+    "tarefaConsultaWs",
+    "tarefaWs",
+    "tarefaConsultaResumoResultadoWs",
+    "tarefaConsultaResumoWs",
+    "tarefaConsultaPendenteExecucaoWs",
+    "tarefasPendentesExecucao",
+    "items",
+    "content",
+    "data",
+  ]);
+
+  if (rows.length > 0) return rows;
+
+  const groupedRows = arrayField(raw, ["tarefasAgrupadasDataTipoWs"]).flatMap((group) => {
+    const groupRecord = asRecord(group);
+    return arrayField(groupRecord, ["tarefaConsultaWs", "tarefaWs", "tarefas"]).map((task) => ({
+      ...asRecord(task),
+      dataTarefaFim: asRecord(task).dataTarefaFim ?? groupRecord.data,
+      nomeTarefaTipo: asRecord(task).nomeTarefaTipo ?? groupRecord.nomeTarefaTipo,
+    }));
+  });
+
+  if (groupedRows.length > 0) return groupedRows;
+
+  const record = asRecord(raw);
+  if (record.tarefaEventoWs || record.codigoTarefaEvento || record.codigoTarefa) {
+    return [record];
+  }
+
+  return [];
 }
 
 function normalizeProcessoResumo(process: Record<string, unknown>): ProcessoResumo {
@@ -222,6 +265,82 @@ function normalizeProcessoResumo(process: Record<string, unknown>): ProcessoResu
     responsaveis: normalizeResponsaveis(process.responsaveis),
     ultimaModificacao: formatDate(process.dataUltimaModificacao) ?? undefined,
     hasDetails: codigoProcesso > 0,
+  };
+}
+
+function normalizePrazo(record: Record<string, unknown>, index: number): PrazoProcessual {
+  const event = asRecord(record.tarefaEventoWs);
+  const source = Object.keys(event).length > 0 ? event : record;
+  const type = asRecord(source.tipoTarefa);
+  const status = asRecord(source.tarefaEventoSituacaoWs);
+  const dataFatalRaw =
+    source.dataFatal ??
+    record.dataFatal ??
+    source.dataLimite ??
+    record.dataLimite ??
+    record.dataPrazo ??
+    record.dataTarefaFim;
+  const dataPrevistaRaw =
+    source.dataPrevista ??
+    record.dataPrevista ??
+    source.dataConclusaoPrevista ??
+    record.dataConclusaoPrevista ??
+    record.dataTarefaFim;
+  const daysUntilDue = calculateDaysUntil(dataFatalRaw);
+  const title =
+    stringField(source, "titulo") ||
+    stringField(source, "descricaoTarefa") ||
+    stringField(source, "descricao") ||
+    stringField(record, "descricao") ||
+    stringField(record, "nome") ||
+    nestedTextField(type, "valor", "") ||
+    "Prazo sem título";
+
+  return {
+    id: String(
+      source.codigoTarefaEvento ??
+        record.codigoTarefaEvento ??
+        source.codigoTarefa ??
+        record.codigoTarefa ??
+        record.id ??
+        index,
+    ),
+    title,
+    owner:
+      normalizeResponsaveis(
+        source.usuariosResponsaveis ??
+          record.usuariosResponsaveis ??
+          record.usuarioResponsaveis ??
+          record.responsaveis,
+      )[0] || "Responsável não informado",
+    category:
+      nestedTextField(type, "valor", "") ||
+      stringField(record, "nomeTarefaTipo") ||
+      stringField(record, "categoria") ||
+      "Tarefa",
+    processCode:
+      numberField(record, "codigoProcesso") || numberField(source, "codigoProcesso") || undefined,
+    processIdentifier:
+      stringField(record, "identificadorModulo") ||
+      stringField(source, "identificadorModulo") ||
+      undefined,
+    processNumber:
+      stringField(record, "numeroProcesso") ||
+      stringField(source, "numeroProcesso") ||
+      undefined,
+    dataBase: formatDate(source.dataBase ?? record.dataBase) ?? "Data não informada",
+    dataPrevista: formatDate(dataPrevistaRaw) ?? "Data não informada",
+    dataFatal: formatDate(dataFatalRaw) ?? "Data não informada",
+    daysUntilDue,
+    urgency: formatUrgency(daysUntilDue),
+    priority: normalizePrazoPriority(daysUntilDue),
+    status:
+      nestedTextField(status, "situacao", "") ||
+      stringField(source, "situacao") ||
+      stringField(record, "situacao") ||
+      stringField(source, "nomeSituacao") ||
+      stringField(record, "nomeSituacao") ||
+      "Pendente",
   };
 }
 
@@ -259,9 +378,22 @@ function normalizePriority(record: Record<string, unknown>): Tarefa["priority"] 
   return "Média";
 }
 
+function normalizePrazoPriority(daysUntilDue: number | null): PrazoProcessual["priority"] {
+  if (daysUntilDue !== null && daysUntilDue <= 0) return "Crítica";
+  if (daysUntilDue !== null && daysUntilDue <= 3) return "Alta";
+  return "Média";
+}
+
 function normalizeResponsaveis(value: unknown): string[] {
   return arrayField(value, [])
-    .map((item) => textField(asRecord(item), "nomeCompleto", ""))
+    .map((item) => {
+      const record = asRecord(item);
+      return (
+        stringField(record, "nomeCompleto") ||
+        stringField(record, "valor") ||
+        stringField(record, "nome")
+      );
+    })
     .filter(Boolean);
 }
 
@@ -340,6 +472,33 @@ function calculateOverdueDays(value: unknown): number {
   const today = new Date();
   const diff = today.getTime() - date.getTime();
   return Math.max(0, Math.floor(diff / 86_400_000));
+}
+
+function calculateDaysUntil(value: unknown): number | null {
+  const date = toDate(value);
+  if (!date) return null;
+
+  const today = new Date();
+  const startOfToday = Date.UTC(
+    today.getFullYear(),
+    today.getMonth(),
+    today.getDate(),
+  );
+  const target = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+  return Math.ceil((target - startOfToday) / 86_400_000);
+}
+
+function formatUrgency(daysUntilDue: number | null): string {
+  if (daysUntilDue === null) return "Sem data";
+  if (daysUntilDue < 0) return `D${daysUntilDue}`;
+  return `D+${daysUntilDue}`;
+}
+
+function sortPrazo(a: number | null, b: number | null): number {
+  if (a === null && b === null) return 0;
+  if (a === null) return 1;
+  if (b === null) return -1;
+  return a - b;
 }
 
 function cleanText(value: string): string {

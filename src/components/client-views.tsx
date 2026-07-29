@@ -1,9 +1,11 @@
 "use client";
 
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useMemo, useState } from "react";
 import type {
   Aniversariante,
   Audiencia,
+  PrazoProcessual,
   ProcessoResumo,
   Tarefa,
 } from "@/src/types";
@@ -12,6 +14,7 @@ import {
   BirthdayCard,
   EmptyState,
   FilterButton,
+  DeadlineItem,
   PageHeading,
   ProcessRow,
   QuoteBlock,
@@ -118,6 +121,173 @@ export function PendenciasView({ tarefas }: { tarefas: Tarefa[] }) {
         </div>
       )}
     </>
+  );
+}
+
+const deadlineFilters = ["Todos", "D+0", "D+1", "D+2", "D+3"] as const;
+const deadlinePageSizes = [25, 50, 100] as const;
+type DeadlineFilter = (typeof deadlineFilters)[number];
+type DeadlinePageSize = (typeof deadlinePageSizes)[number];
+
+export function PrazosView({ prazos }: { prazos: PrazoProcessual[] }) {
+  const [filter, setFilter] = useState<DeadlineFilter>("Todos");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState<DeadlinePageSize>(25);
+  const filtered = useMemo(
+    () =>
+      prazos.filter((prazo) => {
+        if (filter === "Todos") return true;
+        return prazo.urgency === filter;
+      }),
+    [filter, prazos],
+  );
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const currentPage = Math.min(page, totalPages);
+  const startIndex = (currentPage - 1) * pageSize;
+  const endIndex = Math.min(startIndex + pageSize, filtered.length);
+  const visibleDeadlines = filtered.slice(startIndex, endIndex);
+
+  function handleFilterChange(nextFilter: DeadlineFilter) {
+    setFilter(nextFilter);
+    setPage(1);
+  }
+
+  function handlePageSizeChange(nextPageSize: DeadlinePageSize) {
+    setPageSize(nextPageSize);
+    setPage(1);
+  }
+
+  return (
+    <>
+      <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-wrap gap-3">
+          {deadlineFilters.map((item) => (
+            <FilterButton
+              key={item}
+              active={item === filter}
+              onClick={() => handleFilterChange(item)}
+            >
+              {item}
+            </FilterButton>
+          ))}
+        </div>
+        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-quiet">
+          {filtered.length} filtrados
+        </p>
+      </div>
+
+      {prazos.length === 0 && (
+        <EmptyState
+          title="Sem prazos"
+          description="Nenhuma tarefa com data fatal foi retornada pela API."
+        />
+      )}
+      {prazos.length > 0 && filtered.length === 0 && (
+        <EmptyState
+          title="Filtro sem resultado"
+          description="Ajuste o filtro para visualizar outros prazos."
+        />
+      )}
+      {filtered.length > 0 && (
+        <>
+          <DeadlinePagination
+            currentPage={currentPage}
+            endIndex={endIndex}
+            onPageChange={setPage}
+            onPageSizeChange={handlePageSizeChange}
+            pageSize={pageSize}
+            startIndex={startIndex}
+            totalItems={filtered.length}
+            totalPages={totalPages}
+          />
+          <div className="grid gap-4">
+            {visibleDeadlines.map((deadline) => (
+              <DeadlineItem key={deadline.id} deadline={deadline} />
+            ))}
+          </div>
+          <DeadlinePagination
+            currentPage={currentPage}
+            endIndex={endIndex}
+            onPageChange={setPage}
+            onPageSizeChange={handlePageSizeChange}
+            pageSize={pageSize}
+            startIndex={startIndex}
+            totalItems={filtered.length}
+            totalPages={totalPages}
+          />
+        </>
+      )}
+    </>
+  );
+}
+
+function DeadlinePagination({
+  currentPage,
+  endIndex,
+  onPageChange,
+  onPageSizeChange,
+  pageSize,
+  startIndex,
+  totalItems,
+  totalPages,
+}: {
+  currentPage: number;
+  endIndex: number;
+  onPageChange: (page: number) => void;
+  onPageSizeChange: (pageSize: DeadlinePageSize) => void;
+  pageSize: DeadlinePageSize;
+  startIndex: number;
+  totalItems: number;
+  totalPages: number;
+}) {
+  const firstVisible = totalItems === 0 ? 0 : startIndex + 1;
+
+  return (
+    <div className="my-5 flex flex-col gap-4 border-y border-line py-4 md:flex-row md:items-center md:justify-between">
+      <p className="text-sm font-semibold uppercase tracking-[0.18em] text-quiet">
+        {firstVisible}-{endIndex} de {totalItems} · Página {currentPage} de {totalPages}
+      </p>
+
+      <div className="flex flex-wrap items-center gap-3">
+        <label className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-quiet">
+          Itens
+          <select
+            className="border border-line bg-panel px-3 py-2 text-sm normal-case tracking-normal text-muted"
+            value={pageSize}
+            onChange={(event) => onPageSizeChange(Number(event.target.value) as DeadlinePageSize)}
+          >
+            {deadlinePageSizes.map((size) => (
+              <option key={size} value={size}>
+                {size}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <button
+          type="button"
+          className="inline-flex min-h-10 items-center gap-2 border border-line px-3 text-xs font-semibold uppercase tracking-[0.16em] text-muted transition hover:border-gold hover:text-gold disabled:cursor-not-allowed disabled:opacity-40"
+          disabled={currentPage === 1}
+          onClick={() => onPageChange(Math.max(1, currentPage - 1))}
+          title="Página anterior"
+          aria-label="Página anterior"
+        >
+          <ChevronLeft size={16} aria-hidden="true" />
+          Anterior
+        </button>
+        <button
+          type="button"
+          className="inline-flex min-h-10 items-center gap-2 border border-line px-3 text-xs font-semibold uppercase tracking-[0.16em] text-muted transition hover:border-gold hover:text-gold disabled:cursor-not-allowed disabled:opacity-40"
+          disabled={currentPage === totalPages}
+          onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
+          title="Próxima página"
+          aria-label="Próxima página"
+        >
+          Próxima
+          <ChevronRight size={16} aria-hidden="true" />
+        </button>
+      </div>
+    </div>
   );
 }
 

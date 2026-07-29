@@ -1,6 +1,7 @@
 import {
   normalizeAudiencias,
   normalizeIndicadores,
+  normalizePrazos,
   normalizeProcessoDetalhe,
   normalizeProcessos,
   normalizeTarefas,
@@ -10,6 +11,7 @@ import type {
   Audiencia,
   HomeDashboard,
   MetricaDashboard,
+  PrazoProcessual,
   ProcessoDetalhe,
   ProcessoResumo,
   ProcessosDashboard,
@@ -57,8 +59,23 @@ export async function getProcessos(): Promise<ApiBlock<ProcessoResumo[]>> {
 export async function getProcessoDetalhe(
   codigoProcesso: number,
 ): Promise<ApiBlock<ProcessoDetalhe | null>> {
-  const result = await safeGetJson(`/api/v1/processo/${codigoProcesso}`);
-  return normalizeBlock(result, normalizeProcessoDetalhe, null);
+  const [processoResult, prazos] = await Promise.all([
+    safeGetJson(`/api/v1/processo/${codigoProcesso}`),
+    getPrazosProcesso(codigoProcesso),
+  ]);
+
+  const processo = normalizeBlock(processoResult, normalizeProcessoDetalhe, null);
+  if (processo.data) {
+    processo.data = {
+      ...processo.data,
+      prazos: prazos.data,
+    };
+  }
+
+  return {
+    data: processo.data,
+    error: [processo.error, prazos.error].filter(Boolean).join(" "),
+  };
 }
 
 export async function getAudiencias(): Promise<ApiBlock<Audiencia[]>> {
@@ -71,11 +88,25 @@ export async function getTarefasPendentes(): Promise<ApiBlock<Tarefa[]>> {
   return normalizeBlock(result, normalizeTarefas, []);
 }
 
+export async function getPrazosProcesso(
+  codigoProcesso: number,
+): Promise<ApiBlock<PrazoProcessual[]>> {
+  const result = await safeGetJson(`/api/v1/processo/${codigoProcesso}/tarefas`);
+  return normalizeBlock(result, normalizePrazos, []);
+}
+
+export async function getPrazosPendentes(): Promise<ApiBlock<PrazoProcessual[]>> {
+  const result = await safeGetJson(
+    "/api/v1/tarefas/pendentes?visaoEscritorio=true&quan-registros=500&max-paginas=10",
+  );
+  return normalizeBlock(result, normalizePrazos, []);
+}
+
 async function safeGetJson(path: string): Promise<ApiResult<unknown>> {
   try {
     const response = await fetch(`${API_BASE_URL}${path}`, {
       headers: { Accept: "application/json" },
-      next: { revalidate: 60 },
+      cache: "no-store",
     });
     const body = await readBody(response);
 

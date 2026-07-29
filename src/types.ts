@@ -38,6 +38,23 @@ export interface Tarefa {
   status: "Atrasada" | "Em andamento" | "Concluida" | "Concluída";
 }
 
+export interface PrazoProcessual {
+  id: string;
+  title: string;
+  owner: string;
+  category: string;
+  processCode?: number;
+  processIdentifier?: string;
+  processNumber?: string;
+  dataBase: string;
+  dataPrevista: string;
+  dataFatal: string;
+  daysUntilDue: number | null;
+  urgency: string;
+  priority: "Crítica" | "Alta" | "Média";
+  status: string;
+}
+
 export type ProcessoStatus = "Movimentado" | "Parado" | "Encerrado" | "Ativo";
 export type ProcessoTipo = "Judicial" | "Extrajudicial";
 
@@ -86,6 +103,7 @@ export interface ProcessoDetalhe {
   envolvidos: ProcessoParte[];
   responsaveis: string[];
   historico: ProcessoHistorico[];
+  prazos: PrazoProcessual[];
 }
 
 export interface HomeDashboard {
