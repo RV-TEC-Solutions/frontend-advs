@@ -1,4 +1,4 @@
-export type Accent = "gold" | "amber" | "coral" | "neutral";
+export type Accent = "gold" | "amber" | "alert" | "neutral";
 
 export interface MetricaDashboard {
   id: string;
@@ -29,6 +29,7 @@ export interface Audiencia {
   court: string;
   lawyer: string;
   location?: string;
+  owners: string[];
   ownerInitials: string[];
 }
 

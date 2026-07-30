@@ -1,3 +1,4 @@
+import net from "node:net";
 import {
   normalizeAudiencias,
   normalizeIndicadores,
@@ -17,6 +18,15 @@ import type {
 } from "@/src/types";
 
 const API_BASE_URL = process.env.PROJURIS_API_URL || "http://localhost:8000";
+const LOCAL_API_CHECK_TTL_MS = 2_000;
+
+const localApiChecks = new Map<
+  string,
+  {
+    expiresAt: number;
+    promise: Promise<string | undefined>;
+  }
+>();
 
 type ApiResult<T> = {
   data: T | null;
@@ -72,6 +82,15 @@ export async function getTarefasPendentes(): Promise<ApiBlock<Tarefa[]>> {
 }
 
 async function safeGetJson(path: string): Promise<ApiResult<unknown>> {
+  const localApiError = await getLocalApiUnavailableMessage(API_BASE_URL);
+  if (localApiError) {
+    return {
+      data: null,
+      empty: false,
+      error: localApiError,
+    };
+  }
+
   try {
     const response = await fetch(`${API_BASE_URL}${path}`, {
       headers: { Accept: "application/json" },
@@ -96,9 +115,93 @@ async function safeGetJson(path: string): Promise<ApiResult<unknown>> {
     return {
       data: null,
       empty: false,
-      error: error instanceof Error ? error.message : `Falha ao carregar ${path}.`,
+      error: formatFetchError(error, path),
     };
   }
+}
+
+function formatFetchError(error: unknown, path: string): string {
+  if (isConnectionRefused(error)) {
+    return getApiConnectionMessage(API_BASE_URL);
+  }
+
+  return error instanceof Error ? error.message : `Falha ao carregar ${path}.`;
+}
+
+function isConnectionRefused(error: unknown): boolean {
+  if (!(error instanceof Error)) return false;
+
+  const cause = (error as Error & { cause?: unknown }).cause;
+  return (
+    typeof cause === "object" &&
+    cause !== null &&
+    "code" in cause &&
+    (cause as { code?: unknown }).code === "ECONNREFUSED"
+  );
+}
+
+async function getLocalApiUnavailableMessage(baseUrl: string): Promise<string | undefined> {
+  const endpoint = parseLocalHttpEndpoint(baseUrl);
+  if (!endpoint) return undefined;
+
+  const cacheKey = `${endpoint.hostname}:${endpoint.port}`;
+  const cached = localApiChecks.get(cacheKey);
+  if (cached && cached.expiresAt > Date.now()) {
+    return cached.promise;
+  }
+
+  const promise = canConnect(endpoint.hostname, endpoint.port).then((isAvailable) =>
+    isAvailable ? undefined : getApiConnectionMessage(baseUrl),
+  );
+
+  localApiChecks.set(cacheKey, {
+    expiresAt: Date.now() + LOCAL_API_CHECK_TTL_MS,
+    promise,
+  });
+
+  return promise;
+}
+
+function parseLocalHttpEndpoint(baseUrl: string): { hostname: string; port: number } | null {
+  try {
+    const url = new URL(baseUrl);
+    if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+    if (!isLocalHostname(url.hostname)) return null;
+
+    return {
+      hostname: url.hostname,
+      port: Number(url.port || (url.protocol === "https:" ? 443 : 80)),
+    };
+  } catch {
+    return null;
+  }
+}
+
+function isLocalHostname(hostname: string): boolean {
+  return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1";
+}
+
+function canConnect(hostname: string, port: number): Promise<boolean> {
+  return new Promise((resolve) => {
+    const socket = net.createConnection({ host: hostname, port });
+    let settled = false;
+
+    const finish = (isAvailable: boolean) => {
+      if (settled) return;
+      settled = true;
+      socket.destroy();
+      resolve(isAvailable);
+    };
+
+    socket.setTimeout(500);
+    socket.once("connect", () => finish(true));
+    socket.once("timeout", () => finish(false));
+    socket.once("error", () => finish(false));
+  });
+}
+
+function getApiConnectionMessage(baseUrl: string): string {
+  return `Backend ADV indisponível em ${baseUrl}. Inicie a API em ../backend_advs ou ajuste PROJURIS_API_URL.`;
 }
 
 async function readBody(response: Response): Promise<unknown> {

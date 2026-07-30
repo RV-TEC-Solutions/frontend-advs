@@ -14,6 +14,7 @@ import {
   Sparkles,
   Users,
 } from "lucide-react";
+import { ThemeToggle } from "@/src/components/theme-toggle";
 import type {
   Aniversariante,
   Audiencia,
@@ -43,7 +44,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen bg-ink text-paper">
-      <header className="border-b border-line bg-panel/70 px-5 py-4 backdrop-blur md:px-8">
+      <header className="border-b border-line bg-panel/85 px-5 py-4 shadow-[var(--shadow-panel)] backdrop-blur md:px-8">
         <div className="mx-auto flex max-w-[112rem] flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <Link
             href="/"
@@ -56,24 +57,27 @@ export function Shell({ children }: { children: React.ReactNode }) {
               width={159}
               height={64}
               priority
-              className="h-auto w-40 object-contain brightness-0 invert md:w-48"
+              className="theme-logo h-auto w-40 object-contain md:w-48"
             />
           </Link>
-          <nav className="flex flex-wrap gap-2">
-            {nav.map((item) => {
-              const Icon = item.icon;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="inline-flex min-h-10 items-center gap-2 border border-line bg-panel/40 px-3 text-xs font-semibold uppercase tracking-[0.16em] text-muted backdrop-blur-sm transition-all duration-300 hover:scale-[1.05] hover:border-gold hover:text-gold hover:bg-panel/60"
-                >
-                  <Icon size={15} aria-hidden="true" />
-                  {item.label}
-                </Link>
-              );
-            })}
-          </nav>
+          <div className="flex flex-wrap items-center gap-3">
+            <nav className="flex flex-wrap gap-2">
+              {nav.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className="inline-flex min-h-11 items-center gap-2 border border-line bg-panel-soft/70 px-3 text-sm font-semibold uppercase tracking-[0.08em] text-muted backdrop-blur-sm transition-all duration-300 hover:border-gold hover:bg-panel hover:text-gold"
+                  >
+                    <Icon size={16} aria-hidden="true" />
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </nav>
+            <ThemeToggle />
+          </div>
         </div>
       </header>
       <main className="px-5 py-8 md:px-8 md:py-10 lg:px-16 xl:px-20">
@@ -100,14 +104,14 @@ export function PageHeading({
     <div className="mb-10 flex flex-col gap-6 md:mb-14 md:flex-row md:items-end md:justify-between">
       <div>
         <SectionLabel>{eyebrow}</SectionLabel>
-        <h1 className="mt-5 font-serif text-4xl font-bold leading-tight text-paper md:text-6xl lg:text-7xl">
+        <h1 className="mt-5 text-4xl font-bold leading-tight text-paper md:text-6xl lg:text-7xl">
           {title}
         </h1>
         {children && (
-          <div className="mt-5 max-w-3xl text-lg leading-8 text-muted">{children}</div>
+          <div className="mt-5 max-w-3xl text-xl leading-9 text-muted">{children}</div>
         )}
       </div>
-      {aside && <p className="font-serif text-3xl italic text-muted md:text-4xl">{aside}</p>}
+      {aside && <p className="tabular-nums text-3xl font-semibold text-muted md:text-4xl">{aside}</p>}
     </div>
   );
 }
@@ -120,7 +124,7 @@ export function SectionLabel({
   className?: string;
 }) {
   return (
-    <p className={cn("text-sm font-bold uppercase tracking-[0.24em] text-gold", className)}>
+    <p className={cn("text-sm font-bold uppercase tracking-[0.12em] text-gold", className)}>
       {children}
     </p>
   );
@@ -138,20 +142,20 @@ export function Panel({
   children: React.ReactNode;
 }) {
   return (
-    <section className="border border-line bg-panel/40 p-5 backdrop-blur-md transition-all duration-300 hover:border-white/20 hover:bg-panel/60 md:p-6">
+    <section className="border border-line bg-panel/85 p-5 shadow-[var(--shadow-panel)] backdrop-blur-md transition-all duration-300 hover:border-gold/50 md:p-7">
       <div className="mb-5 flex items-start justify-between gap-4">
         <div>
           <SectionLabel>{eyebrow}</SectionLabel>
-          <h2 className="mt-2 font-serif text-3xl font-bold text-paper md:text-4xl">
+          <h2 className="mt-2 text-3xl font-bold text-paper md:text-4xl">
             {title}
           </h2>
         </div>
         {href && (
           <Link
             href={href}
-            className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-[0.18em] text-gold hover:text-paper"
+            className="inline-flex min-h-10 items-center gap-2 text-lg font-bold uppercase tracking-[0.1em] text-gold hover:text-paper"
           >
-            Ver <ArrowRight size={15} aria-hidden="true" />
+            Ver <ArrowRight size={18} aria-hidden="true" />
           </Link>
         )}
       </div>
@@ -171,8 +175,8 @@ export function EmptyState({
     <div className="grid min-h-56 place-items-center border border-dashed border-line bg-panel/60 p-8 text-center">
       <div>
         <FileSearch className="mx-auto mb-4 text-gold" size={28} aria-hidden="true" />
-        <h2 className="font-serif text-3xl italic text-paper">{title}</h2>
-        <p className="mt-3 text-sm leading-6 text-muted">{description}</p>
+        <h2 className="text-3xl font-bold text-paper">{title}</h2>
+        <p className="mt-3 text-base leading-7 text-muted">{description}</p>
       </div>
     </div>
   );
@@ -182,8 +186,8 @@ export function ErrorNote({ message }: { message?: string }) {
   if (!message) return null;
 
   return (
-    <div className="mb-5 flex items-start gap-3 border border-coral bg-coral/10 p-4 text-sm leading-6 text-muted">
-      <AlertTriangle className="mt-0.5 shrink-0 text-coral" size={18} aria-hidden="true" />
+    <div className="mb-5 flex items-start gap-3 border border-alert bg-alert/10 p-4 text-base leading-7 text-muted">
+      <AlertTriangle className="mt-0.5 shrink-0 text-alert" size={20} aria-hidden="true" />
       <p>{message}</p>
     </div>
   );
@@ -194,19 +198,19 @@ export function StatusBadge({
   tone = "neutral",
 }: {
   children: React.ReactNode;
-  tone?: "gold" | "amber" | "coral" | "neutral";
+  tone?: "gold" | "amber" | "alert" | "neutral";
 }) {
   const toneClass = {
-    gold: "border-gold text-gold",
-    amber: "border-amber text-amber",
-    coral: "border-coral text-coral",
-    neutral: "border-line text-muted",
+    gold: "border-gold bg-gold/10 text-gold",
+    amber: "border-amber bg-amber/10 text-amber",
+    alert: "border-alert bg-alert/10 text-alert",
+    neutral: "border-line bg-panel-soft/60 text-muted",
   };
 
   return (
     <span
       className={cn(
-        "inline-flex min-h-9 items-center justify-center border px-4 text-[0.68rem] font-semibold uppercase tracking-[0.22em]",
+        "inline-flex min-h-10 items-center justify-center border px-4 text-sm font-semibold uppercase tracking-[0.1em]",
         toneClass[tone],
       )}
     >
@@ -229,10 +233,10 @@ export function FilterButton({
       type="button"
       onClick={onClick}
       className={cn(
-        "border px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em] transition",
+        "min-h-11 border px-4 py-2 text-sm font-semibold uppercase tracking-[0.08em] transition",
         active
           ? "border-gold bg-gold/10 text-gold"
-          : "border-line bg-panel text-quiet hover:border-gold hover:text-gold",
+          : "border-line bg-panel text-muted hover:border-gold hover:text-gold",
       )}
     >
       {children}
@@ -244,7 +248,7 @@ export function MetricCard({ metric }: { metric: MetricaDashboard }) {
   const accentClass = {
     gold: "border-t-gold text-paper",
     amber: "border-t-amber text-amber",
-    coral: "border-t-coral text-coral",
+    alert: "border-t-alert text-alert",
     neutral: "border-t-line text-paper",
   };
 
@@ -252,20 +256,20 @@ export function MetricCard({ metric }: { metric: MetricaDashboard }) {
     <Link
       href={metric.href}
       className={cn(
-        "group flex min-h-64 flex-col justify-between border border-line border-t-4 bg-panel/40 p-6 text-center backdrop-blur-md transition-all duration-300 hover:scale-[1.02] hover:border-gold hover:bg-panel/60 hover:shadow-[0_24px_70px_rgba(0,0,0,0.4)] lg:p-7",
+        "group flex min-h-72 flex-col justify-between border border-line border-t-4 bg-panel/85 p-6 text-center shadow-[var(--shadow-panel)] backdrop-blur-md transition-all duration-300 hover:border-gold hover:bg-panel lg:p-7",
         accentClass[metric.accent],
       )}
     >
-      <p className="text-sm font-bold uppercase tracking-[0.24em] text-gold">
+      <p className="text-base font-bold uppercase tracking-[0.12em] text-gold">
         {metric.title}
       </p>
       <div>
-        <p className="font-serif text-7xl font-bold leading-none md:text-8xl xl:text-9xl">
+        <p className="tabular-nums text-7xl font-bold leading-none md:text-8xl xl:text-9xl">
           {metric.value.toString().padStart(2, "0")}
         </p>
-        <p className="mt-2 text-xl font-semibold text-muted">{metric.description}</p>
+        <p className="mt-3 text-2xl font-semibold text-muted">{metric.description}</p>
       </div>
-      <p className="text-sm font-bold uppercase tracking-[0.18em] text-quiet transition group-hover:text-gold">
+      <p className="text-base font-bold uppercase tracking-[0.1em] text-muted transition group-hover:text-gold">
         {metric.detail}
       </p>
     </Link>
@@ -273,13 +277,21 @@ export function MetricCard({ metric }: { metric: MetricaDashboard }) {
 }
 
 export function CompactHearing({ hearing }: { hearing: Audiencia }) {
+  const [date, time] = hearing.time.split(" ");
+
   return (
-    <article className="grid grid-cols-[5rem_1fr] gap-4 border-t border-line py-4">
-      <p className="font-serif text-3xl font-bold text-paper">{hearing.time}</p>
+    <article className="grid gap-5 border-t border-line py-5 md:grid-cols-[max-content_minmax(0,1fr)]">
+      <p className="whitespace-nowrap tabular-nums text-3xl font-bold leading-none text-paper">
+        <span className="block">{date}</span>
+        <span className="block">{time}</span>
+      </p>
       <div>
-        <h3 className="font-semibold text-paper">Processo nº {hearing.processNumber}</h3>
-        <p className="mt-1 text-sm leading-6 text-muted">
-          {hearing.court} · {hearing.lawyer}
+        <h3 className="tabular-nums text-2xl font-bold text-paper">PROCESSO Nº {hearing.processNumber}</h3>
+        <p className="mt-2 text-base leading-7 text-muted">
+          {hearing.court}
+        </p>
+        <p className="mt-2 text-xl font-semibold text-paper">
+          RESPONSÁVEL: {hearing.lawyer}
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
           <StatusBadge tone={hearing.format === "Virtual" ? "amber" : "gold"}>
@@ -294,23 +306,23 @@ export function CompactHearing({ hearing }: { hearing: Audiencia }) {
 
 export function TaskPortraitCard({ task }: { task: Tarefa }) {
   return (
-    <article className="flex min-h-80 flex-col justify-between border border-line bg-panel-soft/40 p-5 backdrop-blur-md transition-all duration-300 hover:scale-[1.02] hover:border-coral/40">
+    <article className="flex min-h-80 flex-col justify-between border border-line bg-panel-soft/70 p-5 backdrop-blur-md transition-all duration-300 hover:border-alert">
       <div>
-        <p className="font-serif text-6xl font-bold text-coral">+{task.overdueDays}d</p>
-        <p className="mt-2 text-sm font-bold uppercase tracking-[0.18em] text-quiet">
+        <p className="tabular-nums text-6xl font-bold text-alert">+{task.overdueDays}d</p>
+        <p className="mt-2 text-base font-bold uppercase tracking-[0.1em] text-muted">
           Em atraso
         </p>
       </div>
       <div>
-        <h3 className="font-serif text-2xl font-bold leading-snug text-paper">
+        <h3 className="text-2xl font-bold leading-snug text-paper">
           {task.title}
         </h3>
-        <p className="mt-4 text-sm leading-6 text-muted">
+        <p className="mt-4 text-base leading-7 text-muted">
           {task.owner} · {task.category}
         </p>
       </div>
       <div className="flex flex-wrap gap-2">
-        <StatusBadge tone={task.priority.includes("Cr") ? "coral" : "amber"}>
+        <StatusBadge tone={task.priority.includes("Cr") ? "alert" : "amber"}>
           {task.priority}
         </StatusBadge>
         <StatusBadge>{task.status}</StatusBadge>
@@ -333,16 +345,16 @@ export function TaskItem({
   return (
     <article className="grid gap-5 border border-line bg-panel p-5 md:grid-cols-[8rem_1fr_auto] md:items-center">
       <div>
-        <p className="font-serif text-5xl font-bold text-coral">+{task.overdueDays}d</p>
-        <p className="mt-2 text-xs uppercase tracking-[0.24em] text-quiet">Atraso</p>
+        <p className="tabular-nums text-5xl font-bold text-alert">+{task.overdueDays}d</p>
+        <p className="mt-2 text-sm font-semibold uppercase tracking-[0.1em] text-muted">Atraso</p>
       </div>
       <div>
-        <h2 className="font-serif text-2xl font-bold text-paper">{task.title}</h2>
-        <p className="mt-2 text-sm leading-6 text-muted">
+        <h2 className="text-2xl font-bold text-paper">{task.title}</h2>
+        <p className="mt-2 text-base leading-7 text-muted">
           {task.owner} · {task.category} · {task.expectedDate}
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
-          <StatusBadge tone={task.priority.includes("Cr") ? "coral" : "amber"}>
+          <StatusBadge tone={task.priority.includes("Cr") ? "alert" : "amber"}>
             {task.priority}
           </StatusBadge>
           <StatusBadge>{task.status}</StatusBadge>
@@ -361,22 +373,26 @@ export function ProcessRow({ process }: { process: ProcessoResumo }) {
   const content = (
     <>
       <div>
-        <p className="font-serif text-3xl font-semibold text-paper md:text-4xl">
-          {process.codigoProcesso}
+        <p className="tabular-nums text-sm font-bold uppercase tracking-[0.1em] text-gold">
+          Código {process.codigoProcesso}
         </p>
-        <p className="mt-2 text-xs uppercase tracking-[0.28em] text-quiet">Código</p>
       </div>
       <div>
-        <div className="flex flex-wrap items-center gap-3">
-          <h2 className="text-xl font-semibold text-paper">{process.cliente}</h2>
-          <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-gold">
+        <div className="flex flex-wrap items-center gap-4">
+          <h2 className="tabular-nums text-2xl font-bold text-paper md:text-3xl">
+            Processo nº {process.numeroProcesso}
+          </h2>
+          <span className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-[0.1em] text-gold">
             Detalhe <ArrowRight size={14} aria-hidden="true" />
           </span>
         </div>
-        <p className="mt-2 text-sm leading-6 text-muted">
-          Processo nº {process.numeroProcesso} · {process.assunto}
+        <p className="mt-3 text-xl font-semibold leading-7 text-paper">
+          {process.cliente}
         </p>
-        <p className="mt-2 text-sm leading-6 text-quiet">
+        <p className="mt-2 text-base leading-7 text-muted">
+          {process.assunto}
+        </p>
+        <p className="mt-2 text-base leading-7 text-muted">
           {process.orgaoJulgador} · {process.tipoOrgaoJulgador}
         </p>
       </div>
@@ -387,11 +403,11 @@ export function ProcessRow({ process }: { process: ProcessoResumo }) {
             {process.tipo}
           </StatusBadge>
         </div>
-        <p className="max-w-sm text-sm leading-6 text-muted md:text-right">
+        <p className="max-w-sm text-base leading-7 text-muted md:text-right">
           {process.responsaveis.join(", ") || "Responsável não informado"}
         </p>
         {process.ultimaModificacao && (
-          <p className="text-xs uppercase tracking-[0.18em] text-quiet">
+          <p className="text-sm font-semibold uppercase tracking-[0.1em] text-muted">
             Atualizado em {process.ultimaModificacao}
           </p>
         )}
@@ -402,7 +418,7 @@ export function ProcessRow({ process }: { process: ProcessoResumo }) {
   return (
     <Link
       href={`/processos/${process.codigoProcesso}`}
-      className="grid gap-5 border-b border-line py-6 transition hover:bg-panel-soft/70 md:grid-cols-[10rem_1fr_18rem] md:items-center"
+      className="grid gap-5 border-b border-line py-7 transition hover:bg-panel-soft/70 md:grid-cols-[9rem_1fr_20rem] md:items-center"
     >
       {content}
     </Link>
@@ -416,19 +432,19 @@ export function DetailShortcut({ process }: { process: ProcessoDetalhe }) {
       className="mb-8 grid gap-5 border border-gold bg-gold/10 p-5 transition hover:border-paper md:grid-cols-[1fr_auto] md:items-center"
     >
       <div>
-        <p className="text-xs font-bold uppercase tracking-[0.24em] text-gold">
+        <p className="text-sm font-bold uppercase tracking-[0.1em] text-gold">
           Ficha detalhada disponível
         </p>
-        <h2 className="mt-3 font-serif text-2xl font-bold text-paper md:text-3xl">
+        <h2 className="mt-3 tabular-nums text-2xl font-bold text-paper md:text-3xl">
           Processo nº {process.numeroProcesso}
         </h2>
-        <p className="mt-2 text-sm leading-6 text-muted">
+        <p className="mt-2 text-base leading-7 text-muted">
           {process.cliente} · {process.assunto}
         </p>
       </div>
       <div className="flex flex-wrap gap-3 md:justify-end">
         <StatusBadge tone={statusTone(process.situacao)}>{process.situacao}</StatusBadge>
-        <span className="inline-flex min-h-9 items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-gold">
+        <span className="inline-flex min-h-10 items-center gap-2 text-sm font-bold uppercase tracking-[0.1em] text-gold">
           Abrir ficha <ArrowRight size={15} aria-hidden="true" />
         </span>
       </div>
@@ -468,10 +484,10 @@ export function ProcessDetailContent({ process }: { process: ProcessoDetalhe }) 
                   className="border border-line bg-panel-soft p-4"
                 >
                   <div className="flex flex-wrap items-center gap-3">
-                    <h2 className="font-semibold text-paper">{envolvido.nome}</h2>
+                    <h2 className="text-lg font-semibold text-paper">{envolvido.nome}</h2>
                     {envolvido.cliente && <StatusBadge tone="gold">Cliente</StatusBadge>}
                   </div>
-                  <p className="mt-2 text-sm uppercase tracking-[0.18em] text-quiet">
+                  <p className="mt-2 text-sm font-semibold uppercase tracking-[0.1em] text-muted">
                     {envolvido.papel}
                   </p>
                 </article>
@@ -484,7 +500,7 @@ export function ProcessDetailContent({ process }: { process: ProcessoDetalhe }) 
               {process.responsaveis.map((responsavel) => (
                 <p
                   key={responsavel}
-                  className="border-t border-line py-3 text-base text-paper first:border-t-0 first:pt-0"
+                  className="border-t border-line py-3 text-lg font-medium text-paper first:border-t-0 first:pt-0"
                 >
                   {responsavel}
                 </p>
@@ -502,14 +518,14 @@ export function ProcessDetailContent({ process }: { process: ProcessoDetalhe }) 
               className="grid gap-4 border-b border-line py-5 md:grid-cols-[12rem_1fr]"
             >
               <div>
-                <p className="font-serif text-3xl font-semibold text-paper">
+                <p className="tabular-nums text-3xl font-semibold text-paper">
                   {evento.data}
                 </p>
-                <p className="mt-2 text-xs uppercase tracking-[0.24em] text-quiet">
+                <p className="mt-2 text-sm font-semibold uppercase tracking-[0.1em] text-muted">
                   {evento.tipo}
                 </p>
               </div>
-              <p className="text-base leading-7 text-muted">
+              <p className="text-lg leading-8 text-muted">
                 Registrado por {evento.usuario}
               </p>
             </article>
@@ -523,13 +539,13 @@ export function ProcessDetailContent({ process }: { process: ProcessoDetalhe }) 
 export function BirthdayCard({ birthday }: { birthday: Aniversariante }) {
   return (
     <article className="grid grid-cols-[4.5rem_1fr] gap-4 border border-line bg-panel p-5">
-      <div className="grid size-16 place-items-center border border-gold font-serif text-2xl font-bold text-gold">
+      <div className="grid size-16 place-items-center border border-gold text-2xl font-bold text-gold">
         {birthday.initials}
       </div>
       <div>
-        <h2 className="font-serif text-2xl font-bold text-paper">{birthday.name}</h2>
-        <p className="mt-1 text-sm leading-6 text-muted">{birthday.role}</p>
-        <p className="mt-3 text-xs font-bold uppercase tracking-[0.22em] text-gold">
+        <h2 className="text-2xl font-bold text-paper">{birthday.name}</h2>
+        <p className="mt-1 text-base leading-7 text-muted">{birthday.role}</p>
+        <p className="mt-3 text-sm font-bold uppercase tracking-[0.1em] text-gold">
           Dia {birthday.day.toString().padStart(2, "0")}
         </p>
       </div>
@@ -540,10 +556,10 @@ export function BirthdayCard({ birthday }: { birthday: Aniversariante }) {
 export function QuoteBlock({ quote }: { quote: Frase }) {
   return (
     <div className="relative mx-auto max-w-5xl text-center animate-[fadeIn_520ms_ease-out]">
-      <blockquote className="font-serif text-4xl italic leading-tight text-paper md:text-6xl">
+      <blockquote className="text-4xl font-semibold leading-tight text-paper md:text-6xl">
         “{quote.text}”
       </blockquote>
-      <p className="mt-10 text-xs font-semibold uppercase tracking-[0.32em] text-gold">
+      <p className="mt-10 text-sm font-semibold uppercase tracking-[0.12em] text-gold">
         {quote.author}
       </p>
     </div>
@@ -564,7 +580,7 @@ export function InstitutionalContent({ content }: { content: ConteudoInstitucion
           {content.values.map((value) => (
             <div
               key={value}
-              className="grid min-h-20 place-items-center border border-line bg-panel-soft px-4 text-center font-serif text-2xl italic text-paper"
+              className="grid min-h-20 place-items-center border border-line bg-panel-soft px-4 text-center text-2xl font-semibold text-paper"
             >
               {value}
             </div>
@@ -587,7 +603,7 @@ export function BackToProcesses() {
   return (
     <Link
       href="/processos"
-      className="mb-8 inline-flex items-center gap-2 text-sm font-bold uppercase tracking-[0.18em] text-gold hover:text-paper"
+      className="mb-8 inline-flex min-h-10 items-center gap-2 text-sm font-bold uppercase tracking-[0.1em] text-gold hover:text-paper"
     >
       <ArrowLeft size={16} aria-hidden="true" />
       Processos
@@ -610,7 +626,7 @@ function ActionButton({
     <button
       type="button"
       onClick={onClick}
-      className="border border-line px-3 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-muted transition hover:border-gold hover:text-gold"
+      className="min-h-10 border border-line px-3 py-2 text-sm font-semibold uppercase tracking-[0.08em] text-muted transition hover:border-gold hover:text-gold"
     >
       {children}
     </button>
@@ -635,8 +651,8 @@ function InfoPanel({
 function DataItem({ label, value }: { label: string; value: string }) {
   return (
     <div className="border-t border-line py-4 first:border-t-0 first:pt-0 last:pb-0">
-      <p className="text-xs uppercase tracking-[0.22em] text-quiet">{label}</p>
-      <p className="mt-2 text-base leading-7 text-paper">{value}</p>
+      <p className="text-sm font-semibold uppercase tracking-[0.1em] text-muted">{label}</p>
+      <p className="mt-2 text-lg leading-7 text-paper">{value}</p>
     </div>
   );
 }
@@ -651,13 +667,13 @@ function InstitutionalCard({
   return (
     <article className="border border-line bg-panel p-6">
       <SectionLabel>{title}</SectionLabel>
-      <p className="mt-5 text-base leading-7 text-muted">{children}</p>
+      <p className="mt-5 text-lg leading-8 text-muted">{children}</p>
     </article>
   );
 }
 
 function statusTone(status: ProcessoStatus) {
-  if (status === "Parado" || status === "Encerrado") return "coral";
+  if (status === "Parado" || status === "Encerrado") return "alert";
   if (status === "Movimentado") return "gold";
   return "neutral";
 }

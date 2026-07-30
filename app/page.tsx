@@ -23,11 +23,11 @@ export default async function HomePage() {
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
             <SectionLabel>{getGreeting()}</SectionLabel>
-            <h1 className="mt-3 font-serif text-4xl font-bold leading-tight text-paper md:text-6xl">
-              Painel jurídico institucional
+            <h1 className="mt-3 text-4xl font-bold leading-tight text-paper md:text-6xl">
+              Painel Jurídico Institucional
             </h1>
           </div>
-          <p className="font-serif text-2xl font-bold text-muted">{getShortDateLabel()}</p>
+          <p className="tabular-nums text-2xl font-bold text-muted">{getShortDateLabel()}</p>
         </div>
 
         <Panel title="Panorama de Hoje" eyebrow="Resumo executivo">
@@ -44,7 +44,7 @@ export default async function HomePage() {
         </Panel>
 
         <div className="grid gap-7 xl:grid-cols-2">
-          <Panel title="Audiências de hoje" eyebrow="Agenda forense" href="/audiencias">
+          <Panel title="Audiências de Hoje" eyebrow="Agenda" href="/audiencias">
             <ErrorNote message={dashboard.audiencias.error} />
             {audiencias.length === 0 ? (
               <EmptyState title="Agenda vazia" description="Nenhuma audiência foi retornada pela API." />

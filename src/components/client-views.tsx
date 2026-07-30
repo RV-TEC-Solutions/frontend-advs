@@ -16,6 +16,7 @@ import {
   ProcessRow,
   QuoteBlock,
   RefreshIcon,
+  StatusBadge,
   TaskItem,
 } from "@/src/components/ui";
 import type { Frase } from "@/src/types";
@@ -51,71 +52,89 @@ export function AudienciasView({ audiencias }: { audiencias: Audiencia[] }) {
         <EmptyState title="Filtro sem resultado" description="Ajuste o filtro para visualizar outras audiências." />
       )}
       {filtered.length > 0 && (
-        <div className="flex flex-col gap-4">
-          {filtered.map((hearing) => (
+        <div className="flex flex-col gap-5">
+          {filtered.map((hearing) => {
+            const owners =
+              hearing.owners.length > 0
+                ? hearing.owners.join(", ")
+                : hearing.lawyer || "Responsável não informado";
+
+            return (
             <article 
               key={hearing.id} 
-              className="flex flex-col gap-4 border border-line bg-panel/40 p-5 backdrop-blur-md transition-all duration-300 hover:border-white/20 hover:bg-panel/60 md:flex-row md:items-center md:gap-8"
+              className="grid gap-6 border border-line bg-panel/90 p-6 shadow-[var(--shadow-panel)] backdrop-blur-md transition-all duration-300 hover:border-gold/60 lg:grid-cols-[13rem_1.1fr_1fr_18rem] lg:items-start"
             >
-              {/* Prevista / Fatal */}
-              <div className="flex w-full flex-col gap-3 md:w-48 shrink-0">
+              <div className="grid gap-4">
                 <div>
-                  <span className="block text-xs uppercase text-quiet">Prevista</span>
-                  <strong className="text-sm text-paper">{hearing.time}</strong>
+                  <span className="block text-sm font-semibold uppercase tracking-[0.1em] text-gold">Prevista</span>
+                  <strong className="tabular-nums mt-1 block text-4xl font-bold leading-tight text-paper">
+                    {hearing.time}
+                  </strong>
                 </div>
                 {hearing.fatalTime && (
                   <div>
-                    <span className="block text-xs uppercase text-quiet">Fatal</span>
-                    <strong className="text-sm text-paper">{hearing.fatalTime}</strong>
+                    <span className="block text-sm font-semibold uppercase tracking-[0.1em] text-alert">Fatal</span>
+                    <strong className="tabular-nums mt-1 block text-2xl font-bold text-paper">{hearing.fatalTime}</strong>
                   </div>
                 )}
               </div>
 
-              {/* Vinculo / Cliente */}
-              <div className="flex w-full flex-col gap-3 md:w-1/3">
+              <div className="grid gap-4">
                 <div>
-                  <span className="block text-xs uppercase text-quiet">Vínculo</span>
-                  <strong className="text-sm text-paper truncate block">{hearing.vinculo}</strong>
+                  <span className="block text-sm font-semibold uppercase tracking-[0.1em] text-muted">Processo</span>
+                  <strong className="tabular-nums mt-1 block text-2xl font-bold leading-snug text-paper">
+                    {hearing.processNumber}
+                  </strong>
                 </div>
                 <div>
-                  <span className="block text-xs uppercase text-quiet">Cliente</span>
-                  <strong className="text-sm text-paper truncate block">{hearing.client}</strong>
+                  <span className="block text-sm font-semibold uppercase tracking-[0.1em] text-muted">Cliente</span>
+                  <strong className="mt-1 block text-xl font-semibold leading-snug text-paper">{hearing.client}</strong>
                 </div>
+                <p className="text-base leading-7 text-muted">{hearing.vinculo}</p>
               </div>
 
-              {/* Tipo / Descricao */}
-              <div className="flex w-full flex-col gap-3 md:flex-1">
+              <div className="grid gap-4">
                 <div>
-                  <span className="block text-xs uppercase text-quiet">Tipo de Tarefa</span>
-                  <strong className="text-sm text-paper">{hearing.type}</strong>
+                  <span className="block text-sm font-semibold uppercase tracking-[0.1em] text-muted">Tipo de tarefa</span>
+                  <strong className="mt-1 block text-xl font-semibold text-paper">{hearing.type}</strong>
                 </div>
                 <div>
-                  <span className="block text-xs uppercase text-quiet">Descrição</span>
-                  <span className="text-sm text-muted line-clamp-1" title={hearing.description}>
+                  <span className="block text-sm font-semibold uppercase tracking-[0.1em] text-muted">Descrição</span>
+                  <span className="mt-1 block text-lg leading-8 text-muted" title={hearing.description}>
                     {hearing.description}
                   </span>
                 </div>
               </div>
 
-              {/* Status / Responsaveis */}
-              <div className="flex shrink-0 items-center gap-4 md:flex-col md:items-end">
-                <span className="border border-line px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.15em] text-muted rounded bg-panel/50">
-                  {hearing.status}
-                </span>
+              <div className="grid gap-4 lg:justify-items-end">
+                <div className="flex flex-wrap gap-2 lg:justify-end">
+                  <StatusBadge>{hearing.status}</StatusBadge>
+                  <StatusBadge tone={hearing.format === "Virtual" ? "amber" : "gold"}>
+                    {hearing.format}
+                  </StatusBadge>
+                </div>
+                <div className="lg:text-right">
+                  <span className="block text-sm font-semibold uppercase tracking-[0.1em] text-muted">
+                    Responsável
+                  </span>
+                  <strong className="mt-1 block text-xl font-bold leading-snug text-paper">
+                    {owners}
+                  </strong>
+                </div>
                 
                 {hearing.ownerInitials && hearing.ownerInitials.length > 0 && (
-                  <div className="flex -space-x-2">
+                  <div className="flex gap-2 lg:justify-end">
                     {hearing.ownerInitials.slice(0, 3).map((initials, idx) => (
                       <div 
                         key={idx} 
-                        className="flex h-7 w-7 items-center justify-center rounded bg-amber text-[10px] font-bold text-ink ring-2 ring-panel"
+                        className="flex h-10 w-10 items-center justify-center rounded bg-amber text-sm font-bold text-[#0d1c31] ring-2 ring-panel"
                         title="Responsável"
                       >
                         {initials}
                       </div>
                     ))}
                     {hearing.ownerInitials.length > 3 && (
-                      <div className="flex h-7 w-7 items-center justify-center rounded bg-line text-[10px] font-bold text-paper ring-2 ring-panel">
+                      <div className="flex h-10 w-10 items-center justify-center rounded bg-panel-soft text-sm font-bold text-paper ring-2 ring-panel">
                         +{hearing.ownerInitials.length - 3}
                       </div>
                     )}
@@ -123,7 +142,8 @@ export function AudienciasView({ audiencias }: { audiencias: Audiencia[] }) {
                 )}
               </div>
             </article>
-          ))}
+          );
+          })}
         </div>
       )}
     </>
@@ -236,7 +256,7 @@ export function AniversariantesView({
         Que o mês seja celebrado com presença, reconhecimento e bons encontros.
       </PageHeading>
 
-      <label className="mb-8 inline-grid gap-2 text-xs uppercase tracking-[0.22em] text-quiet">
+      <label className="mb-8 inline-grid gap-2 text-sm font-semibold uppercase tracking-[0.1em] text-muted">
         Mês
         <select
           className="border border-line bg-panel px-4 py-3 text-sm normal-case tracking-normal text-muted"
@@ -279,7 +299,7 @@ export function InspiracaoView({ frases }: { frases: Frase[] }) {
         <QuoteBlock quote={quote} />
         <button
           type="button"
-          className="mx-auto mt-10 flex items-center gap-3 border border-line px-5 py-3 text-xs uppercase tracking-[0.18em] text-muted transition hover:border-gold hover:text-gold"
+          className="mx-auto mt-10 flex min-h-11 items-center gap-3 border border-line px-5 py-3 text-sm font-semibold uppercase tracking-[0.1em] text-muted transition hover:border-gold hover:text-gold"
           onClick={() => setIndex((current) => current + 1)}
         >
           <RefreshIcon />

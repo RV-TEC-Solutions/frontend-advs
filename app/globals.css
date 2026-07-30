@@ -1,48 +1,79 @@
 @import "tailwindcss";
 
-:root {
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --color-ink-rgb: 244 247 251;
+  --color-panel-rgb: 255 255 255;
+  --color-panel-soft-rgb: 235 241 249;
+  --color-line-rgb: 22 42 68;
+  --color-line-alpha: 0.18;
+  --color-muted-rgb: 69 83 104;
+  --color-quiet-rgb: 88 101 120;
+  --color-gold-rgb: 132 96 22;
+  --color-amber-rgb: 168 105 18;
+  --color-alert-rgb: 180 92 12;
+  --color-paper-rgb: 13 28 49;
+  --shadow-panel: 0 24px 70px rgb(22 42 68 / 0.12);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --color-ink-rgb: 6 13 27;
+    --color-panel-rgb: 13 24 43;
+    --color-panel-soft-rgb: 24 38 62;
+    --color-line-rgb: 224 232 242;
+    --color-line-alpha: 0.16;
+    --color-muted-rgb: 204 213 226;
+    --color-quiet-rgb: 174 187 205;
+    --color-gold-rgb: 232 191 82;
+    --color-amber-rgb: 245 177 72;
+    --color-alert-rgb: 251 191 36;
+    --color-paper-rgb: 248 250 252;
+    --shadow-panel: 0 24px 70px rgb(0 0 0 / 0.36);
+  }
+}
+
+[data-theme="dark"] {
   color-scheme: dark;
-  /* Deep Midnight Blue as base */
-  --color-ink-rgb: 5 7 14; 
-  /* Slightly lighter for panels */
-  --color-panel-rgb: 13 18 30; 
-  --color-panel-soft-rgb: 22 28 45; 
-  /* Very subtle borders */
-  --color-line-rgb: 255 255 255; 
-  --color-muted-rgb: 156 163 175;
-  --color-quiet-rgb: 107 114 128;
-  /* Subtle Gold */
-  --color-gold-rgb: 212 175 55; 
-  --color-amber-rgb: 245 158 11;
-  --color-coral-rgb: 239 68 68;
+  --color-ink-rgb: 6 13 27;
+  --color-panel-rgb: 13 24 43;
+  --color-panel-soft-rgb: 24 38 62;
+  --color-line-rgb: 224 232 242;
+  --color-line-alpha: 0.16;
+  --color-muted-rgb: 204 213 226;
+  --color-quiet-rgb: 174 187 205;
+  --color-gold-rgb: 232 191 82;
+  --color-amber-rgb: 245 177 72;
+  --color-alert-rgb: 251 191 36;
   --color-paper-rgb: 248 250 252;
+  --shadow-panel: 0 24px 70px rgb(0 0 0 / 0.36);
 }
 
 @theme inline {
   --color-ink: rgb(var(--color-ink-rgb));
   --color-panel: rgb(var(--color-panel-rgb));
   --color-panel-soft: rgb(var(--color-panel-soft-rgb));
-  --color-line: rgb(var(--color-line-rgb) / 0.1);
+  --color-line: rgb(var(--color-line-rgb) / var(--color-line-alpha));
   --color-muted: rgb(var(--color-muted-rgb));
   --color-quiet: rgb(var(--color-quiet-rgb));
   --color-gold: rgb(var(--color-gold-rgb));
   --color-amber: rgb(var(--color-amber-rgb));
-  --color-coral: rgb(var(--color-coral-rgb));
+  --color-alert: rgb(var(--color-alert-rgb));
   --color-paper: rgb(var(--color-paper-rgb));
   --font-sans: var(--font-sans), Arial, Helvetica, sans-serif;
-  --font-serif: var(--font-serif), Georgia, "Times New Roman", serif;
 }
 
 body {
   min-height: 100vh;
   margin: 0;
-  background: 
-    radial-gradient(circle at top right, rgb(var(--color-gold-rgb) / 0.05), transparent 40rem),
-    radial-gradient(circle at bottom left, rgb(var(--color-amber-rgb) / 0.03), transparent 40rem),
-    linear-gradient(180deg, rgb(var(--color-ink-rgb)) 0%, rgb(var(--color-panel-rgb)) 100%);
+  background: linear-gradient(180deg, rgb(var(--color-ink-rgb)) 0%, rgb(var(--color-panel-soft-rgb)) 100%);
   background-attachment: fixed;
   color: rgb(var(--color-paper-rgb));
   font-family: var(--font-sans);
+  font-size: 17px;
+  text-rendering: optimizeLegibility;
 }
 
 * {
@@ -75,6 +106,25 @@ input:focus-visible {
 ::selection {
   background: rgb(var(--color-gold-rgb) / 0.28);
   color: rgb(var(--color-paper-rgb));
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.theme-logo {
+  filter: none;
+}
+
+[data-theme="dark"] .theme-logo,
+:root:not([data-theme]) .theme-logo {
+  filter: brightness(0) invert(1);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) .theme-logo {
+    filter: none;
+  }
 }
 
 @keyframes fadeIn {

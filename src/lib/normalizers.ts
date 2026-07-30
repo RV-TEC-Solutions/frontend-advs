@@ -15,12 +15,6 @@ const dateFormatter = new Intl.DateTimeFormat("pt-BR", {
   timeZone: "America/Fortaleza",
 });
 
-const timeFormatter = new Intl.DateTimeFormat("pt-BR", {
-  hour: "2-digit",
-  minute: "2-digit",
-  timeZone: "America/Fortaleza",
-});
-
 const moneyFormatter = new Intl.NumberFormat("pt-BR", {
   style: "currency",
   currency: "BRL",
@@ -55,7 +49,7 @@ export function normalizeIndicadores(raw: unknown): MetricaDashboard[] {
       description: "Sem movimentação",
       detail: "Requer triagem",
       href: "/processos",
-      accent: "coral",
+      accent: "alert",
     },
     {
       id: "incompletos",
@@ -190,6 +184,7 @@ export function normalizeAudiencias(raw: unknown): Audiencia[] {
       format: /virtual|online|remot/i.test(rawFormat) ? "Virtual" : "Presencial",
       status: normalizeAudienciaStatus(rawStatus),
       location: stringField(record, "local") || undefined,
+      owners: responsaveis,
       ownerInitials,
     };
   });
@@ -349,11 +344,6 @@ function nestedTextField(value: unknown, key: string, fallback: string): string 
 function formatDate(value: unknown): string | null {
   const date = toDate(value);
   return date ? dateFormatter.format(date) : null;
-}
-
-function formatTime(value: unknown): string | null {
-  const date = toDate(value);
-  return date ? timeFormatter.format(date) : null;
 }
 
 function toDate(value: unknown): Date | null {
