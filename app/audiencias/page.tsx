@@ -9,7 +9,7 @@ export default async function AudienciasPage() {
     <Shell>
       <section>
         <PageHeading
-          eyebrow="Agenda forense"
+          eyebrow="Agenda "
           title="Audiências de Hoje"
           aside={`${audiencias.data.length} agendadas`}
         />

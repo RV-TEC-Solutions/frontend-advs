@@ -4,17 +4,18 @@ import {
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
-  CalendarDays,
   FileSearch,
-  Gavel,
-  Home,
-  ListTodo,
   RefreshCw,
-  Scale,
-  Sparkles,
-  Users,
 } from "lucide-react";
+import {
+  PresentationControls,
+  PresentationFrame,
+  PresentationNav,
+  PresentationSlide,
+  PresentationToggle,
+} from "@/src/components/presentation";
 import { ThemeToggle } from "@/src/components/theme-toggle";
+import { routes } from "@/src/lib/navigation";
 import type {
   Aniversariante,
   Audiencia,
@@ -32,18 +33,8 @@ export function cn(...classes: Array<string | false | null | undefined>): string
 }
 
 export function Shell({ children }: { children: React.ReactNode }) {
-  const nav = [
-    { href: "/", label: "Painel", icon: Home },
-    { href: "/audiencias", label: "Audiências", icon: Gavel },
-    { href: "/pendencias", label: "Pendências", icon: ListTodo },
-    { href: "/processos", label: "Processos", icon: Scale },
-    { href: "/prazos", label: "Prazos", icon: CalendarDays },
-    { href: "/aniversariantes", label: "Aniversários", icon: Users },
-    { href: "/inspiracao", label: "Inspiração", icon: Sparkles },
-  ];
-
   return (
-    <div className="min-h-screen bg-ink text-paper">
+    <PresentationFrame>
       <header className="border-b border-line bg-panel/85 px-5 py-4 shadow-[var(--shadow-panel)] backdrop-blur md:px-8">
         <div className="mx-auto flex max-w-[112rem] flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <Link
@@ -61,31 +52,33 @@ export function Shell({ children }: { children: React.ReactNode }) {
             />
           </Link>
           <div className="flex flex-wrap items-center gap-3">
-            <nav className="flex flex-wrap gap-2">
-              {nav.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className="inline-flex min-h-11 items-center gap-2 border border-line bg-panel-soft/70 px-3 text-sm font-semibold uppercase tracking-[0.08em] text-muted backdrop-blur-sm transition-all duration-300 hover:border-gold hover:bg-panel hover:text-gold"
-                  >
-                    <Icon size={16} aria-hidden="true" />
-                    {item.label}
-                  </Link>
-                );
-              })}
-            </nav>
+            <PresentationNav>
+              <nav className="flex flex-wrap gap-2" aria-label="Telas principais">
+                {routes.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className="inline-flex min-h-11 items-center gap-2 border border-line bg-panel-soft/70 px-3 text-sm font-semibold uppercase tracking-[0.08em] text-muted backdrop-blur-sm transition-all duration-300 hover:border-gold hover:bg-panel hover:text-gold"
+                    >
+                      <Icon size={16} aria-hidden="true" />
+                      {item.label}
+                    </Link>
+                  );
+                })}
+              </nav>
+            </PresentationNav>
+            <PresentationControls />
             <ThemeToggle />
+            <PresentationToggle />
           </div>
         </div>
       </header>
       <main className="px-5 py-8 md:px-8 md:py-10 lg:px-16 xl:px-20">
-        <div className="mx-auto w-full max-w-[112rem] animate-[fadeIn_420ms_ease-out]">
-          {children}
-        </div>
+        <PresentationSlide>{children}</PresentationSlide>
       </main>
-    </div>
+    </PresentationFrame>
   );
 }
 
@@ -343,10 +336,10 @@ export function TaskItem({
   onDetails: (task: Tarefa) => void;
 }) {
   return (
-    <article className="grid gap-5 border border-line bg-panel p-5 md:grid-cols-[8rem_1fr_auto] md:items-center">
+    <article className="grid gap-5 border border-line bg-panel p-5 md:grid-cols-[10rem_1fr_auto] md:items-center">
       <div>
         <p className="tabular-nums text-5xl font-bold text-alert">+{task.overdueDays}d</p>
-        <p className="mt-2 text-sm font-semibold uppercase tracking-[0.1em] text-muted">Atraso</p>
+        <p className="mt-2 text-sm font-semibold uppercase tracking-[0.1em] text-muted">Em Atraso</p>
       </div>
       <div>
         <h2 className="text-2xl font-bold text-paper">{task.title}</h2>

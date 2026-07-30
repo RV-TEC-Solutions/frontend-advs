@@ -56,13 +56,14 @@ export function AudienciasView({ audiencias }: { audiencias: Audiencia[] }) {
           {filtered.map((hearing) => {
             const owners =
               hearing.owners.length > 0
-                ? hearing.owners.join(", ")
-                : hearing.lawyer || "Responsável não informado";
+                ? hearing.owners
+                : [hearing.lawyer || "Responsável não informado"];
+            const visibleOwners = owners.slice(0, 3);
 
             return (
             <article 
               key={hearing.id} 
-              className="grid gap-6 border border-line bg-panel/90 p-6 shadow-[var(--shadow-panel)] backdrop-blur-md transition-all duration-300 hover:border-gold/60 lg:grid-cols-[13rem_1.1fr_1fr_18rem] lg:items-start"
+              className="grid gap-6 border border-line bg-panel/90 p-6 shadow-[var(--shadow-panel)] backdrop-blur-md transition-all duration-300 hover:border-gold/60 lg:grid-cols-[13rem_0.7fr_1fr_22rem] lg:items-start"
             >
               <div className="grid gap-4">
                 <div>
@@ -113,33 +114,42 @@ export function AudienciasView({ audiencias }: { audiencias: Audiencia[] }) {
                     {hearing.format}
                   </StatusBadge>
                 </div>
-                <div className="lg:text-right">
-                  <span className="block text-sm font-semibold uppercase tracking-[0.1em] text-muted">
+                <div className="w-full lg:text-right">
+                  <span className="block text-base font-semibold uppercase tracking-[0.1em] text-muted">
                     Responsável
                   </span>
-                  <strong className="mt-1 block text-xl font-bold leading-snug text-paper">
-                    {owners}
-                  </strong>
-                </div>
-                
-                {hearing.ownerInitials && hearing.ownerInitials.length > 0 && (
-                  <div className="flex gap-2 lg:justify-end">
-                    {hearing.ownerInitials.slice(0, 3).map((initials, idx) => (
-                      <div 
-                        key={idx} 
-                        className="flex h-10 w-10 items-center justify-center rounded bg-amber text-sm font-bold text-[#0d1c31] ring-2 ring-panel"
-                        title="Responsável"
-                      >
-                        {initials}
-                      </div>
-                    ))}
-                    {hearing.ownerInitials.length > 3 && (
-                      <div className="flex h-10 w-10 items-center justify-center rounded bg-panel-soft text-sm font-bold text-paper ring-2 ring-panel">
-                        +{hearing.ownerInitials.length - 3}
+                  <div className="mt-2 grid gap-2">
+                    {visibleOwners.map((owner, idx) => {
+                      const initials = hearing.ownerInitials[idx];
+
+                      return (
+                        <div key={`${owner}-${idx}`} className="flex items-center gap-3 lg:justify-end">
+                          <strong className="min-w-0 text-lg font-medium leading-snug text-paper">
+                            {owner}
+                          </strong>
+                          {initials && (
+                            <div
+                              className="flex h-10 w-10 shrink-0 items-center justify-center rounded bg-amber text-sm font-bold text-[#0d1c31] ring-2 ring-panel"
+                              title={owner}
+                            >
+                              {initials}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                    {owners.length > 3 && (
+                      <div className="flex items-center gap-3 text-paper lg:justify-end">
+                        <span className="text-base font-semibold text-muted">
+                          +{owners.length - 3} responsáveis
+                        </span>
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded bg-panel-soft text-sm font-bold text-paper ring-2 ring-panel">
+                          +{owners.length - 3}
+                        </div>
                       </div>
                     )}
                   </div>
-                )}
+                </div>
               </div>
             </article>
           );

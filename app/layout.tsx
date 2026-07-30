@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Sans } from "next/font/google";
 import Script from "next/script";
+import { PresentationProvider } from "@/src/components/presentation";
 import "./globals.css";
 
 const ibmPlexSans = IBM_Plex_Sans({
@@ -41,7 +42,9 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: themeScript }}
         />
       </head>
-      <body className="font-sans antialiased">{children}</body>
+      <body className="font-sans antialiased">
+        <PresentationProvider>{children}</PresentationProvider>
+      </body>
     </html>
   );
 }
