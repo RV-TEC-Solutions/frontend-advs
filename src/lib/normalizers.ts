@@ -5,6 +5,9 @@ import type {
   ProcessoResumo,
   ProcessoStatus,
   ProcessoTipo,
+  ProjurisIndicator,
+  ProjurisIndicatorSegment,
+  ProjurisOfficeOverview,
   Tarefa,
 } from "@/src/types";
 import { getFortalezaDateParam } from "@/src/lib/date";
@@ -62,6 +65,87 @@ export function normalizeIndicadores(raw: unknown): MetricaDashboard[] {
       accent: "amber",
     },
   ];
+}
+
+const PROJURIS_INDICATOR_META: Record<ProjurisIndicator["id"], { title: string; segments: Array<Omit<ProjurisIndicatorSegment, "value">> }> = {
+  TAREFA: {
+    title: "Tarefas",
+    segments: [
+      { id: "tarefa-atrasada", label: "atrasadas" },
+      { id: "tarefa-hoje", label: "hoje" },
+      { id: "tarefa-futura", label: "futuras" },
+    ],
+  },
+  INTIMACAO: {
+    title: "Intimações",
+    segments: [{ id: "intimacao-pendente", label: "pendentes" }],
+  },
+  ANDAMENTO: {
+    title: "Andamentos",
+    segments: [
+      { id: "andamento-nao-lidos", label: "não lidos" },
+      { id: "andamento-lidos", label: "lidos" },
+    ],
+  },
+  AUDIENCIA: {
+    title: "Audiências",
+    segments: [
+      { id: "audiencia-atrasada", label: "atrasadas" },
+      { id: "audiencia-hoje", label: "hoje" },
+      { id: "audiencia-futura", label: "futuras" },
+    ],
+  },
+  COMPROMISSO: {
+    title: "Compromissos",
+    segments: [
+      { id: "compromisso-atrasada", label: "atrasados" },
+      { id: "compromisso-hoje", label: "hoje" },
+      { id: "compromisso-futura", label: "futuros" },
+    ],
+  },
+};
+
+export function normalizeVisaoEscritorio(raw: unknown): ProjurisOfficeOverview {
+  const data = asRecord(raw);
+  const records = arrayField(data, ["indicadorTypeWs"]);
+  const byType = new Map(
+    records.map((item) => {
+      const record = asRecord(item);
+      return [stringField(record, "tipoIndicador"), record] as const;
+    }),
+  );
+
+  const indicators = (Object.keys(PROJURIS_INDICATOR_META) as ProjurisIndicator["id"][]).map((id) => {
+    const record = byType.get(id);
+    if (!record) return { id, title: PROJURIS_INDICATOR_META[id].title, total: null, segments: [] };
+
+    const rawTotal = record.total;
+    const total =
+      typeof rawTotal === "number" && Number.isFinite(rawTotal)
+        ? rawTotal
+        : typeof rawTotal === "string" && rawTotal.trim() !== "" && Number.isFinite(Number(rawTotal))
+          ? Number(rawTotal)
+          : null;
+
+    const values = new Map(
+      arrayField(record, ["indicadores"]).map((item) => {
+        const itemRecord = asRecord(item);
+        return [stringField(itemRecord, "valor"), numberField(itemRecord, "chave")] as const;
+      }),
+    );
+
+    return {
+      id,
+      title: PROJURIS_INDICATOR_META[id].title,
+      total,
+      segments: PROJURIS_INDICATOR_META[id].segments.map((segment) => ({
+        ...segment,
+        value: values.get(segment.id) ?? 0,
+      })),
+    };
+  });
+
+  return { dataBase: stringField(data, "dataBase") || getFortalezaDateParam(), indicators };
 }
 
 export function normalizeProcessos(raw: unknown): ProcessoResumo[] {

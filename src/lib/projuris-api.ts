@@ -5,6 +5,7 @@ import {
   normalizeProcessoDetalhe,
   normalizeProcessos,
   normalizeTarefas,
+  normalizeVisaoEscritorio,
 } from "@/src/lib/normalizers";
 import { getFixture } from "@/src/lib/fixtures";
 import type {
@@ -15,6 +16,7 @@ import type {
   ProcessoDetalhe,
   ProcessoResumo,
   ProcessosDashboard,
+  ProjurisOfficeOverview,
   Tarefa,
 } from "@/src/types";
 
@@ -60,6 +62,14 @@ export async function getProcessosDashboard(): Promise<ProcessosDashboard> {
 export async function getIndicadores(): Promise<ApiBlock<MetricaDashboard[]>> {
   const result = await safeGetJson("/api/v1/indicadores");
   return normalizeBlock(result, normalizeIndicadores, []);
+}
+
+export async function getVisaoEscritorio(): Promise<ApiBlock<ProjurisOfficeOverview>> {
+  const result = await safeGetJson("/api/v1/escritorio/visao");
+  return normalizeBlock(result, normalizeVisaoEscritorio, {
+    dataBase: "",
+    indicators: [],
+  });
 }
 
 export async function getProcessos(): Promise<ApiBlock<ProcessoResumo[]>> {

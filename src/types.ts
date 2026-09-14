@@ -15,6 +15,24 @@ export type ApiBlock<T> = {
   error?: string;
 };
 
+export type ProjurisIndicatorSegment = {
+  id: string;
+  label: string;
+  value: number;
+};
+
+export type ProjurisIndicator = {
+  id: "TAREFA" | "INTIMACAO" | "ANDAMENTO" | "AUDIENCIA" | "COMPROMISSO";
+  title: string;
+  total: number | null;
+  segments: ProjurisIndicatorSegment[];
+};
+
+export type ProjurisOfficeOverview = {
+  dataBase: string;
+  indicators: ProjurisIndicator[];
+};
+
 export interface Audiencia {
   id: string;
   time: string;

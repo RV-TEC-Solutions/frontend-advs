@@ -12,6 +12,7 @@ const responsaveis = [
 ];
 
 export function getFixture(path: string): unknown | null {
+  if (path.startsWith("/api/v1/escritorio/visao")) return visaoEscritorioFixture;
   if (path.startsWith("/api/v1/indicadores")) return indicadoresFixture;
   if (path.startsWith("/api/v1/consultas")) return processosFixture;
   if (path.startsWith("/api/v1/processo/")) {
@@ -22,6 +23,40 @@ export function getFixture(path: string): unknown | null {
   if (path.startsWith("/api/v1/tarefas/pendentes")) return tarefasPendentesFixture;
   if (path.startsWith("/api/v1/tarefas/hoje")) return tarefasHojeFixture;
   return null;
+}
+
+const visaoEscritorioFixture = {
+  dataBase: new Date().toISOString().slice(0, 10),
+  indicadorTypeWs: [
+    indicador("TAREFA", 1480, [
+      [166, "tarefa-atrasada"],
+      [48, "tarefa-hoje"],
+      [1266, "tarefa-futura"],
+    ]),
+    indicador("INTIMACAO", 618, [[618, "intimacao-pendente"]]),
+    indicador("ANDAMENTO", 320, [
+      [209, "andamento-nao-lidos"],
+      [111, "andamento-lidos"],
+    ]),
+    indicador("AUDIENCIA", 40, [
+      [6, "audiencia-atrasada"],
+      [1, "audiencia-hoje"],
+      [33, "audiencia-futura"],
+    ]),
+    indicador("COMPROMISSO", 7, [
+      [3, "compromisso-atrasada"],
+      [0, "compromisso-hoje"],
+      [4, "compromisso-futura"],
+    ]),
+  ],
+};
+
+function indicador(tipoIndicador: string, total: number, indicadores: Array<[number, string]>) {
+  return {
+    tipoIndicador,
+    total,
+    indicadores: indicadores.map(([chave, valor]) => ({ chave, valor })),
+  };
 }
 
 const indicadoresFixture = {

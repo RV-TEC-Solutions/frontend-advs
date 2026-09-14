@@ -5,5 +5,5 @@ export const dynamic = "force-dynamic";
 
 export default async function AniversariantesPage() {
   const data = await getTvPresentationData();
-  return <TvPresentation data={data} initialSlideIndex={4} />;
+  return <TvPresentation data={data} initialSlideIndex={3} />;
 }

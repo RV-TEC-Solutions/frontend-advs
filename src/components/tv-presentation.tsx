@@ -17,7 +17,7 @@ import {
   Users,
 } from "lucide-react";
 import type { TvPresentationData } from "@/src/lib/tv-data";
-import type { Audiencia, Tarefa } from "@/src/types";
+import type { Audiencia, ProjurisIndicator, Tarefa } from "@/src/types";
 
 interface TvPresentationProps {
   data: TvPresentationData;
@@ -28,21 +28,23 @@ const SLIDE_DURATION_SECONDS = 15;
 const DATA_REFRESH_SECONDS = 60;
 
 export const SLIDES = [
-  { index: 0, id: "processos", path: "/", label: "Processos", icon: Scale },
+  { index: 0, id: "indicadores", path: "/", label: "Indicadores", icon: Scale },
   { index: 1, id: "audiencias", path: "/audiencias", label: "Audiências", icon: Gavel },
   { index: 2, id: "responsaveis", path: "/responsaveis", label: "Por Responsável", icon: Users },
   { index: 3, id: "aniversariantes", path: "/aniversariantes", label: "Felicitações", icon: Cake },
   { index: 4, id: "institucional", path: "/institucional", label: "Institucional", icon: Landmark },
+  { index: 5, id: "inspiracao", path: "/inspiracao", label: "Inspiração", icon: QuoteIcon },
 ] as const;
 
 export function TvPresentation({ data, initialSlideIndex = 0 }: TvPresentationProps) {
   const router = useRouter();
+  const safeInitialSlideIndex = isValidSlideIndex(initialSlideIndex) ? initialSlideIndex : 0;
 
   // Estado do slide ativo
-  const [slideIndex, setSlideIndex] = useState(initialSlideIndex);
+  const [slideIndex, setSlideIndex] = useState(safeInitialSlideIndex);
   const [isPaused, setIsPaused] = useState(false);
   const [progress, setProgress] = useState(0); // 0 a 100%
-  const slideIndexRef = useRef(initialSlideIndex);
+  const slideIndexRef = useRef(safeInitialSlideIndex);
   const progressRef = useRef(0);
 
   // Relógio em tempo real
@@ -146,7 +148,7 @@ export function TvPresentation({ data, initialSlideIndex = 0 }: TvPresentationPr
     return "Boa noite";
   }, [now]);
 
-  const currentSlide = SLIDES[slideIndex];
+  const currentSlide = SLIDES[slideIndex] ?? SLIDES[0];
   const secondsLeft = Math.max(1, Math.ceil(SLIDE_DURATION_SECONDS * (1 - progress / 100)));
 
   return (
@@ -203,11 +205,12 @@ export function TvPresentation({ data, initialSlideIndex = 0 }: TvPresentationPr
 
       {/* 2. ÁREA CENTRAL DO SLIDE ATIVO */}
       <main className="tv-slide-viewport">
-        {slideIndex === 0 && <SlideProcessos data={data} />}
+        {slideIndex === 0 && <SlideIndicadores data={data} />}
         {slideIndex === 1 && <SlideAudiencias data={data} />}
         {slideIndex === 2 && <SlideResponsaveis data={data} />}
         {slideIndex === 3 && <SlideAniversariantes data={data} />}
         {slideIndex === 4 && <SlideInstitucional data={data} />}
+        {slideIndex === 5 && <SlideInspiracao data={data} />}
       </main>
 
       {/* 3. RODAPÉ INSTITUCIONAL */}
@@ -248,75 +251,53 @@ export function TvPresentation({ data, initialSlideIndex = 0 }: TvPresentationPr
 }
 
 /* =========================================================================
-   SLIDE 0: PROCESSOS (PROCESSOS, MOVIMENTADOS, PARADOS, INCOMPLETOS)
+   SLIDE 0: INDICADORES NATIVOS DO PROJURIS
    ========================================================================= */
-function SlideProcessos({ data }: { data: TvPresentationData }) {
-  const metricas = data.indicadores.data;
-  const processos = data.processos.data
-    .filter((processo) => processo.ultimaModificacaoTimestamp)
-    .sort(
-      (a, b) =>
-        (b.ultimaModificacaoTimestamp ?? Number.NEGATIVE_INFINITY) -
-        (a.ultimaModificacaoTimestamp ?? Number.NEGATIVE_INFINITY),
-    )
-    .slice(0, 4);
-
+function SlideIndicadores({ data }: { data: TvPresentationData }) {
+  const overview = data.visaoEscritorio.data;
   return (
-    <div className="tv-slide-page tv-slide-processos">
+    <div className="tv-slide-page tv-slide-indicadores">
       <div className="tv-page-headline">
         <div className="tv-headline-left">
-          <h2>Processos e Indicadores</h2>
-        </div>
-        <div className="tv-headline-right">
-          <span className="tv-counter-badge">
-            {metricas.find((m) => m.id === "processos")?.value.toLocaleString("pt-BR") ?? 0} processos monitorados
-          </span>
+          <h2>Indicadores do Projuris</h2>
+          <p className="tv-indicators-period">
+            Dados consolidados pelo Projuris em {formatReferenceDate(overview.dataBase)}
+          </p>
         </div>
       </div>
 
-      {/* 4 KPIs GRANDES E DESTACADOS */}
-      <div className="tv-kpis-large">
-        {metricas.map((m) => (
-          <div key={m.id} className="tv-kpi-card-large" data-accent={m.accent}>
-            <div className="tv-kpi-top">
-              <span className="tv-kpi-title-large">{m.title}</span>
-            </div>
-            <div className="tv-kpi-value-large">{m.value.toLocaleString("pt-BR")}</div>
-            <div className="tv-kpi-detail-large">{m.description}</div>
-          </div>
-        ))}
-      </div>
-
-      {/* LISTA RESUMIDA DOS PROCESSOS RECENTES DA CARTEIRA */}
-      <div className="tv-subcard-panel">
-        <div className="tv-subcard-header">
-          <div>
-            <h3>Últimas atualizações processuais</h3>
-            <p>Ordenado por data de última modificação</p>
-          </div>
-          <span className="tv-tag-soft">{processos.length} processos</span>
+      {data.visaoEscritorio.error ? (
+        <p className="tv-indicators-error">{data.visaoEscritorio.error}</p>
+      ) : (
+        <div className="tv-projuris-indicators">
+          {overview.indicators.map((indicator) => (
+            <ProjurisIndicatorCard key={indicator.id} indicator={indicator} />
+          ))}
         </div>
-        {processos.length > 0 ? (
-          <div className="tv-process-grid">
-            {processos.map((p) => (
-              <div key={p.codigoProcesso} className="tv-process-card">
-                <div className="tv-process-primary">
-                  <div className="tv-process-client">{formatCleanName(p.cliente)}</div>
-                  <div className="tv-process-subject">{p.assunto}</div>
-                </div>
-                <div className="tv-process-meta">
-                  <span className="tv-process-number">{p.numeroProcesso}</span>
-                  <span className={`tv-status-badge status-${p.status.toLowerCase()}`}>{p.status}</span>
-                  <span className="tv-process-updated">Atualizado em {p.ultimaModificacao}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <p className="tv-processes-empty">Nenhum processo possui data de última modificação informada.</p>
-        )}
-      </div>
+      )}
     </div>
+  );
+}
+
+function ProjurisIndicatorCard({ indicator }: { indicator: ProjurisIndicator }) {
+  const hasData = indicator.total !== null;
+
+  return (
+    <article className="tv-projuris-card">
+      <h3>{indicator.title}</h3>
+      <div className="tv-projuris-card-content">
+        <strong className="tv-projuris-total" aria-label={`${indicator.title}: ${indicator.total ?? "indisponível"}`}>
+          {indicator.total !== null ? indicator.total.toLocaleString("pt-BR") : "—"}
+        </strong>
+        <div className="tv-projuris-segments">
+          {hasData ? indicator.segments.map((segment) => (
+            <p key={segment.id}>
+              <strong>{segment.value.toLocaleString("pt-BR")}</strong> {segment.label}
+            </p>
+          )) : <p className="tv-projuris-unavailable">Indisponível</p>}
+        </div>
+      </div>
+    </article>
   );
 }
 
@@ -588,6 +569,30 @@ function SlideInstitucional({ data }: { data: TvPresentationData }) {
   );
 }
 
+function SlideInspiracao({ data }: { data: TvPresentationData }) {
+  const quote = data.frases[0] || {
+    text: "Excelência é a soma de preparo, clareza e presença.",
+    author: "BMR",
+  };
+
+  return (
+    <div className="tv-slide-page tv-slide-inspiracao">
+      <div className="tv-page-headline">
+        <div className="tv-headline-left">
+          <QuoteIcon size={22} className="text-accent" />
+          <h2>Inspiração</h2>
+        </div>
+      </div>
+      <div className="tv-subcard-panel">
+        <blockquote className="tv-inst-quote">
+          <p>“{quote.text}”</p>
+          <footer>— {quote.author}</footer>
+        </blockquote>
+      </div>
+    </div>
+  );
+}
+
 /* =========================================================================
    HELPERS
    ========================================================================= */
@@ -622,19 +627,25 @@ function hearingTimeValue(time: string): number {
   return Number(match[1]) * 60 + Number(match[2]);
 }
 
+function formatReferenceDate(value: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return "data indisponível";
+  const [year, month, day] = value.split("-");
+  return `${day}/${month}/${year}`;
+}
+
+function isValidSlideIndex(index: number): boolean {
+  return Number.isInteger(index) && index >= 0 && index < SLIDES.length;
+}
+
 const LOWERCASE_WORDS = new Set(["de", "da", "do", "das", "dos", "e", "em"]);
 
 function formatCleanName(text: string): string {
-  if (!text) return "";
-  if (text !== text.toUpperCase()) return text;
+  if (!text || text !== text.toUpperCase()) return text;
 
   return text
     .toLowerCase()
     .split(" ")
-    .map((word, index) => {
-      if (index > 0 && LOWERCASE_WORDS.has(word)) return word;
-      return word.charAt(0).toUpperCase() + word.slice(1);
-    })
+    .map((word, index) => (index > 0 && LOWERCASE_WORDS.has(word) ? word : word.charAt(0).toUpperCase() + word.slice(1)))
     .join(" ");
 }
 
