@@ -9,8 +9,6 @@ const outDir = join(process.cwd(), "screenshots");
 const routes = [
   ["/", "home"],
   ["/audiencias", "audiencias"],
-  ["/prazos", "prazos"],
-  ["/pendencias", "pendencias"],
   ["/responsaveis", "responsaveis"],
   ["/processos", "processos"],
   ["/processos/10482", "processo-detalhe"],

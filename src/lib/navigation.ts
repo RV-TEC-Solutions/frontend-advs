@@ -1,7 +1,5 @@
 import {
-  CalendarDays,
   Cake,
-  FileClock,
   Gavel,
   Landmark,
   LayoutDashboard,
@@ -13,29 +11,27 @@ import {
 export const routes = [
   { href: "/", label: "Painel", section: "Painel", index: "01", icon: LayoutDashboard },
   { href: "/audiencias", label: "Audiências", section: "Audiências", index: "02", icon: Gavel },
-  { href: "/prazos", label: "Prazos", section: "Prazos", index: "03", icon: CalendarDays },
-  { href: "/pendencias", label: "Pendências", section: "Pendências", index: "04", icon: FileClock },
   {
     href: "/responsaveis",
     label: "Responsáveis",
     section: "Responsáveis",
-    index: "05",
+    index: "03",
     icon: Users,
   },
-  { href: "/processos", label: "Processos", section: "Processos", index: "06", icon: Scale },
+  { href: "/processos", label: "Processos", section: "Processos", index: "04", icon: Scale },
   {
     href: "/aniversariantes",
     label: "Felicitações",
     section: "Felicitações",
-    index: "07",
+    index: "05",
     icon: Cake,
   },
-  { href: "/inspiracao", label: "Inspiração", section: "Inspiração", index: "08", icon: Quote },
+  { href: "/inspiracao", label: "Inspiração", section: "Inspiração", index: "06", icon: Quote },
   {
     href: "/institucional",
     label: "Institucional",
     section: "Institucional",
-    index: "09",
+    index: "07",
     icon: Landmark,
   },
 ] as const;

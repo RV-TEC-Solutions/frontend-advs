@@ -1,14 +1,9 @@
-import { InspiracaoView } from "@/src/components/client-views";
-import { PageHeader } from "@/src/components/ui";
-import { frases } from "@/src/lib/mock-data";
+import { getTvPresentationData } from "@/src/lib/tv-data";
+import { TvPresentation } from "@/src/components/tv-presentation";
 
-export default function InspiracaoPage() {
-  return (
-    <div className="dashboard-page">
-      <PageHeader eyebrow="Institucional" title="Inspiração">
-        Frases institucionais em rotação manual.
-      </PageHeader>
-      <InspiracaoView frases={frases} />
-    </div>
-  );
+export const dynamic = "force-dynamic";
+
+export default async function InspiracaoPage() {
+  const data = await getTvPresentationData();
+  return <TvPresentation data={data} initialSlideIndex={5} />;
 }

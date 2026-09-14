@@ -32,7 +32,7 @@ export function normalizeIndicadores(raw: unknown): MetricaDashboard[] {
       description: "Total monitorado",
       detail: "Carteira geral",
       href: "/processos",
-      accent: "teal",
+      accent: "accent",
     },
     {
       id: "movimentados",
@@ -247,6 +247,7 @@ export function normalizeTarefas(raw: unknown): Tarefa[] {
 
 function normalizeProcessoResumo(process: Record<string, unknown>): ProcessoResumo {
   const codigoProcesso = numberField(process, "codigoProcesso");
+  const ultimaModificacao = toDate(process.dataUltimaModificacao);
 
   return {
     codigoProcesso,
@@ -261,7 +262,8 @@ function normalizeProcessoResumo(process: Record<string, unknown>): ProcessoResu
     status: normalizeStatus(process),
     tipo: normalizeProcessType(process.flProcessoTipo),
     responsaveis: normalizeResponsaveis(process.responsaveis),
-    ultimaModificacao: formatDate(process.dataUltimaModificacao) ?? undefined,
+    ultimaModificacao: ultimaModificacao ? dateFormatter.format(ultimaModificacao) : undefined,
+    ultimaModificacaoTimestamp: ultimaModificacao?.getTime(),
     hasDetails: codigoProcesso > 0,
   };
 }

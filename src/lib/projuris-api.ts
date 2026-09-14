@@ -18,7 +18,9 @@ import type {
   Tarefa,
 } from "@/src/types";
 
-const API_BASE_URL = process.env.PROJURIS_API_URL || "http://localhost:8000";
+// O docker-compose publica a API interna (8000) na porta 8002 do host.
+// Em outro ambiente, defina PROJURIS_API_URL sem precisar alterar o código.
+const API_BASE_URL = process.env.PROJURIS_API_URL || "http://localhost:8002";
 const LOCAL_API_CHECK_TTL_MS = 2_000;
 
 const localApiChecks = new Map<

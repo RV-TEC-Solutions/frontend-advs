@@ -1,4 +1,4 @@
-export type Accent = "teal" | "blue" | "amber" | "red" | "neutral";
+export type Accent = "accent" | "blue" | "amber" | "red" | "neutral";
 
 export interface MetricaDashboard {
   id: string;
@@ -65,6 +65,7 @@ export interface ProcessoResumo {
   tipo: ProcessoTipo;
   responsaveis: string[];
   ultimaModificacao?: string;
+  ultimaModificacaoTimestamp?: number;
   hasDetails: boolean;
 }
 

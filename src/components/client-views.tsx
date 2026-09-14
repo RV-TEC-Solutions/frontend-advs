@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Check, RotateCcw, Search, Shuffle, UserRoundCog } from "lucide-react";
+import { RotateCcw, Shuffle } from "lucide-react";
 import type { Aniversariante, Audiencia, Frase, ProcessoResumo, Tarefa } from "@/src/types";
 import { getMonthName } from "@/src/lib/date";
 import {
@@ -9,7 +9,6 @@ import {
   EmptyState,
   FilterButton,
   HearingItem,
-  OwnerChips,
   ProcessRow,
   SectionHeader,
   StatusBadge,
@@ -52,90 +51,6 @@ export function AudienciasView({ audiencias }: { audiencias: Audiencia[] }) {
           ))}
         </div>
       )}
-    </div>
-  );
-}
-
-export function PendenciasView({ tarefas }: { tarefas: Tarefa[] }) {
-  const [completedIds, setCompletedIds] = useState<Set<string>>(new Set());
-  const [reassignedIds, setReassignedIds] = useState<Set<string>>(new Set());
-  const [selectedTask, setSelectedTask] = useState<Tarefa | null>(null);
-
-  const visibleTasks = useMemo(
-    () =>
-      tarefas.map((task) => ({
-        ...task,
-        owner: reassignedIds.has(task.id) ? "Coordenação jurídica" : task.owner,
-        owners: reassignedIds.has(task.id) ? ["Coordenação jurídica"] : task.owners,
-        status: completedIds.has(task.id) ? "Concluída" : task.status,
-      })),
-    [completedIds, reassignedIds, tarefas],
-  );
-
-  if (visibleTasks.length === 0) {
-    return <EmptyState title="Sem pendências" description="Nenhuma tarefa pendente foi retornada pela API." />;
-  }
-
-  return (
-    <div className="view-stack">
-      {selectedTask && (
-        <div className="notice notice-info" role="status">
-          <Search size={18} aria-hidden="true" />
-          <span>
-            {selectedTask.title} está sob responsabilidade de {selectedTask.owner}, com prioridade{" "}
-            {selectedTask.priority.toLowerCase()}.
-          </span>
-        </div>
-      )}
-
-      <div className="task-action-list">
-        {visibleTasks.map((task) => (
-          <article className="task-action-row" key={task.id}>
-            <div className="overdue-meter">
-              <strong>{task.overdueDays}</strong>
-              <span>dias</span>
-            </div>
-            <div className="task-body">
-              <div className="item-title-row">
-                <h3>{task.title}</h3>
-                <div>
-                  <StatusBadge>{task.priority}</StatusBadge>
-                  <StatusBadge>{task.status}</StatusBadge>
-                </div>
-              </div>
-              <p>{task.description}</p>
-              <div className="item-meta-grid">
-                <span>{task.category}</span>
-                <span>{task.expectedDate}</span>
-                {task.client && <span>{task.client}</span>}
-                {task.processNumber && <span>{task.processNumber}</span>}
-              </div>
-              <OwnerChips owners={task.owners.length > 0 ? task.owners : [task.owner]} />
-            </div>
-            <div className="row-actions">
-              <button type="button" className="icon-button" onClick={() => setSelectedTask(task)} title="Detalhes">
-                <Search size={17} aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                className="icon-button"
-                onClick={() => setReassignedIds((current) => new Set(current).add(task.id))}
-                title="Reatribuir"
-              >
-                <UserRoundCog size={17} aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                className="icon-button"
-                onClick={() => setCompletedIds((current) => new Set(current).add(task.id))}
-                title="Concluir"
-              >
-                <Check size={17} aria-hidden="true" />
-              </button>
-            </div>
-          </article>
-        ))}
-      </div>
     </div>
   );
 }

@@ -7,7 +7,6 @@ import {
   Clock3,
   DatabaseZap,
   ExternalLink,
-  Info,
 } from "lucide-react";
 import type { Accent, Audiencia, MetricaDashboard, ProcessoResumo, Tarefa } from "@/src/types";
 import type { CountDatum } from "@/src/lib/insights";
@@ -190,7 +189,7 @@ export function HearingItem({ hearing }: { hearing: Audiencia }) {
           <h3>{hearing.client}</h3>
           <div>
             <StatusBadge>{hearing.status}</StatusBadge>
-            <StatusBadge tone={hearing.format === "Virtual" ? "blue" : "teal"}>
+            <StatusBadge tone={hearing.format === "Virtual" ? "blue" : "accent"}>
               {hearing.format}
             </StatusBadge>
           </div>
@@ -236,7 +235,7 @@ export function ProcessRow({ process }: { process: ProcessoResumo }) {
       </div>
       <div>
         <StatusBadge>{process.status}</StatusBadge>
-        <StatusBadge tone={process.tipo === "Judicial" ? "teal" : "blue"}>{process.tipo}</StatusBadge>
+        <StatusBadge tone={process.tipo === "Judicial" ? "accent" : "blue"}>{process.tipo}</StatusBadge>
       </div>
       <div className="process-row-end">
         <OwnerChips owners={process.responsaveis} limit={2} />
@@ -269,27 +268,12 @@ export function InfoGrid({ rows }: { rows: Array<[string, React.ReactNode]> }) {
   );
 }
 
-export function EndpointPending() {
-  return (
-    <Surface tone="soft" className="endpoint-pending">
-      <Info size={28} aria-hidden="true" />
-      <div>
-        <h2>Endpoint não conectado</h2>
-        <p>
-          A tela de prazos está reservada para a integração processual quando a API expuser
-          a fonte correta.
-        </p>
-      </div>
-    </Surface>
-  );
-}
-
 function inferTone(value: string): Accent {
   const normalized = value.toLowerCase();
   if (normalized.includes("cr") || normalized.includes("atras") || normalized.includes("parado")) return "red";
   if (normalized.includes("alta") || normalized.includes("pendente") || normalized.includes("hoje")) return "amber";
   if (normalized.includes("movimentado") || normalized.includes("virtual")) return "blue";
-  if (normalized.includes("conclu") || normalized.includes("judicial") || normalized.includes("ativo")) return "teal";
+  if (normalized.includes("conclu") || normalized.includes("judicial") || normalized.includes("ativo")) return "accent";
   return "neutral";
 }
 

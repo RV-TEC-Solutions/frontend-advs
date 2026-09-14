@@ -1,17 +1,16 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { AppShell } from "@/src/components/app-shell";
 
 export const metadata: Metadata = {
-  title: "Painel Jurídico Institucional",
-  description: "Dashboard operacional jurídico para acompanhamento institucional.",
+  title: "Painel Jurídico Institucional · BMR Advogados",
+  description: "Slide operacional jurídico para exibição contínua em televisão sem intervenção.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="pt-BR" data-theme="dark">
       <body>
-        <AppShell>{children}</AppShell>
+        {children}
       </body>
     </html>
   );
